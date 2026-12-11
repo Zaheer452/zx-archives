@@ -1,0 +1,2752 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ZX ARCHIVES — Author Writing Tracker & Manuscript Vault</title>
+  <!-- Non-blocking Google Fonts with instant system serif/sans fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mammoth.js for optional .docx extraction (non-blocking) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js" defer></script>
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              obsidian: '#0a0a0c',
+              card: '#131318',
+              cardElevated: '#191921',
+              crimsonBorder: '#2a1216',
+              crimson: {
+                DEFAULT: '#b91c1c',
+                bright: '#dc2626',
+                glow: '#ef4444',
+                deep: '#450a0a',
+              },
+              ink: '#f4f4f5',
+              silver: '#a1a1aa',
+            },
+            fontFamily: {
+              display: ['Cinzel', 'Cormorant Garamond', 'Georgia', 'Times New Roman', 'serif'],
+              serif: ['Cormorant Garamond', 'Georgia', 'Times New Roman', 'serif'],
+              sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            },
+          },
+        },
+      };
+    }
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #0a0a0c;
+      color: #f4f4f5;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overflow-x: hidden;
+      width: 100%;
+    }
+    .font-display {
+      font-family: 'Cinzel', 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    }
+    .font-serif {
+      font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Atmospheric crimson smoke background */
+    .crimson-smoke {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 18% 10%, rgba(185, 28, 28, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 85% 28%, rgba(127, 29, 29, 0.14) 0%, transparent 48%),
+        radial-gradient(circle at 50% 92%, rgba(185, 28, 28, 0.12) 0%, transparent 50%);
+    }
+    .crimson-glow-box {
+      box-shadow: 0 0 24px rgba(185, 28, 28, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+    .crimson-goal-hit {
+      box-shadow: 0 0 32px rgba(220, 38, 38, 0.45), inset 0 0 18px rgba(220, 38, 38, 0.25);
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0a0a0c;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2a1216;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #b91c1c;
+    }
+    /* Safe area bottom padding for iPhone + floating orb clearance */
+    .pb-safe {
+      padding-bottom: calc(6.75rem + env(safe-area-inset-bottom, 0px));
+    }
+    .nav-safe {
+      padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#0a0a0c] text-[#f4f4f5] antialiased selection:bg-[#b91c1c] selection:text-white">
+  <div class="crimson-smoke"></div>
+
+  <!-- Toast / Notification Banner -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- Top Sticky Header -->
+  <header id="app-header" class="sticky top-0 z-30 bg-[#0a0a0c]/95 backdrop-blur-md border-b border-[#2a1216] hidden">
+    <div class="max-w-3xl mx-auto px-3.5 sm:px-5 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#dc2626] to-[#450a0a] border border-[#b91c1c]/60 flex items-center justify-center shrink-0 shadow-lg shadow-[#b91c1c]/20">
+          <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/></svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-display text-sm sm:text-base font-bold tracking-wider text-[#f4f4f5] truncate">
+            ZX ARCHIVES
+          </h1>
+        </div>
+      </div>
+
+      <!-- One-Tap Backup Actions in Header -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="auth-header-btn" onclick="openAuthModal('login')" title="Switch Account / Sign Out" class="min-h-[40px] px-2.5 rounded-xl bg-[#131318] hover:bg-[#191921] border border-[#2a1216] hover:border-[#b91c1c]/60 text-xs font-medium text-[#f4f4f5] flex items-center gap-1.5 transition active:scale-95">
+          <svg class="w-3.5 h-3.5 text-[#dc2626] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span id="auth-header-label" class="hidden sm:inline">Account</span>
+        </button>
+        <button onclick="exportBackupJSON()" title="Export Full Backup (.json)" class="min-h-[40px] px-2.5 sm:px-3 rounded-xl bg-[#131318] hover:bg-[#191921] border border-[#2a1216] hover:border-[#b91c1c]/60 text-xs font-medium text-[#f4f4f5] flex items-center gap-1.5 transition active:scale-95">
+          <svg class="w-3.5 h-3.5 text-[#dc2626] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span class="hidden sm:inline">Backup</span>
+        </button>
+        <label title="Import Backup (.json)" class="min-h-[40px] px-2.5 sm:px-3 rounded-xl bg-[#131318] hover:bg-[#191921] border border-[#2a1216] hover:border-[#b91c1c]/60 text-xs font-medium text-[#f4f4f5] flex items-center gap-1.5 cursor-pointer transition active:scale-95">
+          <svg class="w-3.5 h-3.5 text-[#a1a1aa] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span class="hidden sm:inline">Restore</span>
+          <input type="file" accept=".json,application/json" class="hidden" onchange="importBackupJSON(event)" />
+        </label>
+        <button onclick="openSessionModal()" class="min-h-[40px] px-3 rounded-xl bg-gradient-to-r from-[#b91c1c] to-[#dc2626] hover:brightness-110 text-white text-xs font-semibold flex items-center gap-1 shadow-md shadow-[#b91c1c]/30 transition active:scale-95">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Log</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main id="app-main" class="relative z-10 max-w-3xl mx-auto px-3.5 sm:px-5 pt-4 pb-safe hidden"></main>
+
+  <!-- Dedicated First-Screen Auth Gate Container -->
+  <section id="auth-gate-screen" class="relative z-10 min-h-screen flex items-center justify-center px-4 py-8"></section>
+
+  <!-- Mobile-First Bottom Navigation Bar -->
+  <nav id="app-nav" class="fixed bottom-0 inset-x-0 z-30 bg-[#0a0a0c]/95 backdrop-blur-lg border-t border-[#2a1216] nav-safe hidden">
+    <div class="max-w-3xl mx-auto grid grid-cols-4 h-16">
+      <button onclick="switchTab('dashboard')" data-nav="dashboard" class="nav-btn flex flex-col items-center justify-center gap-1 text-[#dc2626] transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+        <span class="text-[11px] font-medium">Words Tracker</span>
+      </button>
+      <button onclick="switchTab('vault')" data-nav="vault" class="nav-btn flex flex-col items-center justify-center gap-1 text-[#a1a1aa] hover:text-[#f4f4f5] transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        <span class="text-[11px] font-medium">Vault</span>
+      </button>
+      <button onclick="switchTab('contracts')" data-nav="contracts" class="nav-btn flex flex-col items-center justify-center gap-1 text-[#a1a1aa] hover:text-[#f4f4f5] transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v3h4"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/></svg>
+        <span class="text-[11px] font-medium">Contracts</span>
+      </button>
+      <button onclick="switchTab('settings')" data-nav="settings" class="nav-btn flex flex-col items-center justify-center gap-1 text-[#a1a1aa] hover:text-[#f4f4f5] transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+        <span class="text-[11px] font-medium">Settings</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODAL OVERLAY CONTAINER -->
+  <div id="modal-root" class="fixed inset-0 z-50 hidden"></div>
+
+  <script>
+    // =========================================================================
+    // 0. SELF-CONTAINED INLINE SVG ICON LIBRARY (ZERO EXTERNAL DEPENDENCIES)
+    // =========================================================================
+    const ICONS = {
+      flame: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>`,
+      plus: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+      plusCircle: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>`,
+      fileText: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>`,
+      filePlus: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>`,
+      coins: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg>`,
+      chevronRight: (cls = 'w-3.5 h-3.5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`,
+      trash: (cls = 'w-3.5 h-3.5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`,
+      bookMarked: (cls = 'w-8 h-8') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><polyline points="10 2 10 10 13 7 16 10 16 2"/></svg>`,
+      download: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
+      upload: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>`,
+      hardDrive: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="12" x2="2" y2="12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" y1="16" x2="6.01" y2="16"/><line x1="10" y1="16" x2="10.01" y2="16"/></svg>`,
+      x: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+      arrowLeft: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>`,
+      edit: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`,
+      checkCircle: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`,
+      alertCircle: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
+    };
+
+    // =========================================================================
+    // 1. RESILIENT STORAGE ENGINE (INDEXEDDB WITH TIMEOUT + LOCALSTORAGE FALLBACK)
+    // =========================================================================
+    const DB_NAME = 'ZXArchivesDB';
+    const DB_VERSION = 1;
+    const LS_PREFIX = 'ZXArchivesLS_';
+    const AUTH_ACCOUNTS_KEY = 'ZXArchivesUsers_v1';
+    const AUTH_SESSION_KEY = 'ZXArchivesActiveSession_v1';
+    let dbInstance = null;
+    let storageMode = 'indexeddb'; // 'indexeddb' | 'localstorage' | 'memory'
+    const memoryFallback = {
+      books: [],
+      chapters: [],
+      sessions: [],
+      contracts: [],
+      payouts: [],
+      settings: [],
+      _users: [],
+      _activeUserId: null,
+    };
+
+    function openDB() {
+      if (dbInstance) return Promise.resolve(dbInstance);
+      if (storageMode !== 'indexeddb' || !window.indexedDB) {
+        storageMode = 'localstorage';
+        return Promise.resolve(null);
+      }
+      return new Promise((resolve) => {
+        let settled = false;
+        const timer = setTimeout(() => {
+          if (!settled) {
+            settled = true;
+            storageMode = 'localstorage';
+            resolve(null);
+          }
+        }, 1200);
+
+        try {
+          const req = window.indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            ['books', 'chapters', 'sessions', 'contracts', 'payouts', 'settings'].forEach((storeName) => {
+              if (!db.objectStoreNames.contains(storeName)) {
+                const keyPath = storeName === 'settings' ? 'key' : 'id';
+                const store = db.createObjectStore(storeName, { keyPath });
+                if (storeName === 'books') store.createIndex('userId', 'userId', { unique: false });
+                if (storeName === 'chapters') store.createIndex('bookId', 'bookId', { unique: false });
+                if (storeName === 'sessions') store.createIndex('date', 'date', { unique: false });
+                if (storeName === 'contracts') store.createIndex('bookId', 'bookId', { unique: false });
+                if (storeName === 'payouts') store.createIndex('bookId', 'bookId', { unique: false });
+              }
+            });
+          };
+          req.onsuccess = () => {
+            if (!settled) {
+              settled = true;
+              clearTimeout(timer);
+              dbInstance = req.result;
+              resolve(dbInstance);
+            }
+          };
+          req.onerror = () => {
+            if (!settled) {
+              settled = true;
+              clearTimeout(timer);
+              storageMode = 'localstorage';
+              resolve(null);
+            }
+          };
+        } catch (err) {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            storageMode = 'localstorage';
+            resolve(null);
+          }
+        }
+      });
+    }
+
+    function lsReadStore(storeName) {
+      if (Array.isArray(memoryFallback[storeName]) && memoryFallback[storeName].length > 0 && storageMode === 'memory') {
+        return [...memoryFallback[storeName]];
+      }
+      try {
+        const raw = localStorage.getItem(LS_PREFIX + storeName);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            memoryFallback[storeName] = parsed;
+            return [...parsed];
+          }
+        }
+      } catch (e) {
+        storageMode = 'memory';
+      }
+      return Array.isArray(memoryFallback[storeName]) ? [...memoryFallback[storeName]] : [];
+    }
+
+    // =========================================================================
+    // 0B. MULTI-USER CRYPTOGRAPHIC AUTH (PBKDF2 SHA-256 + FALLBACK HASH)
+    // =========================================================================
+    function bytesToHex(buf) {
+      return Array.from(new Uint8Array(buf))
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('');
+    }
+
+    function hexToBytes(hex) {
+      const clean = String(hex || '').trim();
+      const out = new Uint8Array(clean.length / 2);
+      for (let i = 0; i < out.length; i++) {
+        out[i] = parseInt(clean.substr(i * 2, 2), 16);
+      }
+      return out;
+    }
+
+    function fallbackHashHex(inputStr) {
+      // Deterministic multi-round mixing fallback when crypto.subtle is unavailable
+      let h1 = 0x811c9dc5;
+      let h2 = 0x01000193;
+      for (let round = 0; round < 64; round++) {
+        const salted = `${round}:${inputStr}:${h1.toString(16)}`;
+        for (let i = 0; i < salted.length; i++) {
+          const ch = salted.charCodeAt(i);
+          h1 ^= ch;
+          h1 = Math.imul(h1, 0x01000193);
+          h2 = (Math.imul(h2 ^ ch, 0x27d4eb2d) + round) >>> 0;
+        }
+      }
+      return (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
+    }
+
+    async function derivePasswordHash(password, saltHex, iterations = 150000) {
+      if (window.crypto && window.crypto.subtle && typeof TextEncoder !== 'undefined') {
+        const enc = new TextEncoder();
+        const keyMaterial = await window.crypto.subtle.importKey(
+          'raw',
+          enc.encode(password),
+          { name: 'PBKDF2' },
+          false,
+          ['deriveBits']
+        );
+        const derivedBits = await window.crypto.subtle.deriveBits(
+          {
+            name: 'PBKDF2',
+            salt: hexToBytes(saltHex),
+            iterations,
+            hash: 'SHA-256',
+          },
+          keyMaterial,
+          256
+        );
+        return bytesToHex(derivedBits);
+      }
+      return fallbackHashHex(`${saltHex}:${iterations}:${password}`);
+    }
+
+    function generateSaltHex(lengthBytes = 16) {
+      if (window.crypto && window.crypto.getRandomValues) {
+        const arr = new Uint8Array(lengthBytes);
+        window.crypto.getRandomValues(arr);
+        return bytesToHex(arr);
+      }
+      return `${Date.now().toString(16)}${Math.random().toString(16).slice(2)}`;
+    }
+
+    function evaluatePasswordStrength(pw) {
+      if (!pw) return { score: 0, label: 'Enter a password', color: 'text-[#a1a1aa]' };
+      let score = 0;
+      if (pw.length >= 6) score++;
+      if (pw.length >= 10) score++;
+      if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
+      if (/\d/.test(pw) || /[^A-Za-z0-9]/.test(pw)) score++;
+      if (score <= 1) return { score: 25, label: 'Weak (use 6+ chars)', color: 'text-red-400' };
+      if (score === 2) return { score: 50, label: 'Fair', color: 'text-amber-400' };
+      if (score === 3) return { score: 75, label: 'Strong', color: 'text-emerald-400' };
+      return { score: 100, label: 'Vault-Grade', color: 'text-emerald-300' };
+    }
+
+    function getStoredUsers() {
+      try {
+        const raw = localStorage.getItem(AUTH_ACCOUNTS_KEY);
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) {
+            memoryFallback._users = arr;
+            return arr;
+          }
+        }
+      } catch (e) {}
+      return Array.isArray(memoryFallback._users) ? memoryFallback._users : [];
+    }
+
+    function saveStoredUsers(usersList) {
+      memoryFallback._users = usersList;
+      try {
+        localStorage.setItem(AUTH_ACCOUNTS_KEY, JSON.stringify(usersList));
+      } catch (e) {}
+    }
+
+    function setActiveSessionUserId(userId) {
+      memoryFallback._activeUserId = userId || null;
+      try {
+        if (userId) {
+          sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ userId, loggedInAt: Date.now() }));
+        } else {
+          sessionStorage.removeItem(AUTH_SESSION_KEY);
+        }
+      } catch (e) {}
+    }
+
+    function getActiveSessionUserId() {
+      if (memoryFallback._activeUserId) return memoryFallback._activeUserId;
+      try {
+        const raw = sessionStorage.getItem(AUTH_SESSION_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.userId) return parsed.userId;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function lsWriteStore(storeName, list) {
+      memoryFallback[storeName] = list;
+      try {
+        localStorage.setItem(LS_PREFIX + storeName, JSON.stringify(list));
+      } catch (e) {
+        // Ignore quota errors in restricted sandboxes; memoryFallback still holds data
+      }
+    }
+
+    async function dbGetAll(storeName) {
+      const db = await openDB();
+      if (!db || storageMode !== 'indexeddb') {
+        return lsReadStore(storeName);
+      }
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(storeName, 'readonly');
+          const store = tx.objectStore(storeName);
+          const req = store.getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => resolve(lsReadStore(storeName));
+        } catch (e) {
+          resolve(lsReadStore(storeName));
+        }
+      });
+    }
+
+    async function dbPut(storeName, item) {
+      const db = await openDB();
+      const keyProp = storeName === 'settings' ? 'key' : 'id';
+      if (!db || storageMode !== 'indexeddb') {
+        const list = lsReadStore(storeName);
+        const idx = list.findIndex((x) => x[keyProp] === item[keyProp]);
+        if (idx >= 0) list[idx] = item;
+        else list.push(item);
+        lsWriteStore(storeName, list);
+        return item;
+      }
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(storeName, 'readwrite');
+          const store = tx.objectStore(storeName);
+          const req = store.put(item);
+          req.onsuccess = () => resolve(item);
+          req.onerror = () => resolve(item);
+        } catch (e) {
+          resolve(item);
+        }
+      });
+    }
+
+    async function dbDelete(storeName, id) {
+      const db = await openDB();
+      const keyProp = storeName === 'settings' ? 'key' : 'id';
+      if (!db || storageMode !== 'indexeddb') {
+        const list = lsReadStore(storeName).filter((x) => x[keyProp] !== id);
+        lsWriteStore(storeName, list);
+        return;
+      }
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(storeName, 'readwrite');
+          const store = tx.objectStore(storeName);
+          const req = store.delete(id);
+          req.onsuccess = () => resolve();
+          req.onerror = () => resolve();
+        } catch (e) {
+          resolve();
+        }
+      });
+    }
+
+    async function dbClearStore(storeName) {
+      const db = await openDB();
+      if (!db || storageMode !== 'indexeddb') {
+        lsWriteStore(storeName, []);
+        return;
+      }
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(storeName, 'readwrite');
+          const store = tx.objectStore(storeName);
+          const req = store.clear();
+          req.onsuccess = () => resolve();
+          req.onerror = () => resolve();
+        } catch (e) {
+          resolve();
+        }
+      });
+    }
+
+    // =========================================================================
+    // 2. APPLICATION STATE & HELPERS
+    // =========================================================================
+    const GRADIENT_PRESETS = [
+      { id: 'crimson-abyss', name: 'Crimson Abyss', css: 'linear-gradient(145deg, #450a0a 0%, #131318 60%, #0a0a0c 100%)' },
+      { id: 'blood-velvet', name: 'Blood Velvet', css: 'linear-gradient(150deg, #7f1d1d 0%, #2a1216 55%, #0a0a0c 100%)' },
+      { id: 'obsidian-rose', name: 'Obsidian Rose', css: 'linear-gradient(135deg, #1f1417 0%, #450a0a 50%, #131318 100%)' },
+      { id: 'midnight-ember', name: 'Midnight Ember', css: 'linear-gradient(160deg, #18181b 0%, #5c1111 65%, #0a0a0c 100%)' },
+    ];
+
+    const BOOK_STATUSES = ['Drafting', 'Completed', 'Submitted', 'Under Review', 'Contracted', 'Live'];
+
+    const PLATFORMS = [
+      'Pocket FM',
+      'Pocket Novel',
+      'GoodNovel',
+      'AlphaNovel',
+      'Dreame',
+      'iStory',
+      'HopWriter',
+      'MegaNovel',
+      'HiNovel',
+      'LetterLux',
+      'MoboReader',
+      'iReader',
+      'Custom Platform',
+    ];
+
+    const CONTRACT_TYPES = [
+      'Exclusive',
+      'Non-Exclusive',
+      'Gold / Bonus Contract',
+      'Audio / Serialization',
+    ];
+
+    const state = {
+      activeTab: 'dashboard',
+      vaultFilter: 'All',
+      contractFilter: 'All',
+      activeBookId: null,
+      activeBookTab: 'chapters',
+      readerChapterId: null,
+      readerFontSize: 17,
+      readerSerif: true,
+      auth: {
+        users: [],
+        currentUser: null,
+        gateMode: 'login', // 'login' | 'signup'
+      },
+      books: [],
+      chapters: [],
+      sessions: [],
+      contracts: [],
+      payouts: [],
+      settings: {
+        dailyGoal: 20000,
+        earningsGoal: 5000,
+      },
+    };
+
+    function uid(prefix = 'id') {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
+    }
+
+    function getTodayStr() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset();
+      const local = new Date(now.getTime() - offset * 60 * 1000);
+      return local.toISOString().split('T')[0];
+    }
+
+    function getDateOffsetStr(daysAgo) {
+      const d = new Date();
+      d.setDate(d.getDate() - daysAgo);
+      const offset = d.getTimezoneOffset();
+      const local = new Date(d.getTime() - offset * 60 * 1000);
+      return local.toISOString().split('T')[0];
+    }
+
+    function countWords(text) {
+      if (!text || typeof text !== 'string') return 0;
+      const cleaned = text.trim();
+      if (!cleaned) return 0;
+      return cleaned.split(/\s+/).filter(Boolean).length;
+    }
+
+    function formatNumber(num) {
+      return Number(num || 0).toLocaleString('en-US');
+    }
+
+    function formatCurrency(num) {
+      return '$' + Number(num || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    }
+
+    function escapeHTML(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      const borderClass = type === 'error' ? 'border-red-500 bg-red-950/95' : 'border-[#b91c1c]/70 bg-[#191921]/95';
+      const iconHtml = type === 'error' ? ICONS.alertCircle('w-4 h-4 text-[#dc2626] shrink-0') : ICONS.checkCircle('w-4 h-4 text-[#dc2626] shrink-0');
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border ${borderClass} text-[#f4f4f5] text-xs font-medium shadow-xl backdrop-blur-md transition-all duration-300`;
+      toast.innerHTML = `${iconHtml}<span class="flex-1">${escapeHTML(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-6px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function copyTextFallback(text, label = 'Link') {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(`${label} copied to clipboard`);
+      } catch (e) {
+        showToast('Could not copy automatically', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // =========================================================================
+    // 3. PER-USER STORAGE SCOPING & INITIALIZATION
+    // =========================================================================
+    function getCurrentUserId() {
+      return state.auth.currentUser ? state.auth.currentUser.id : null;
+    }
+
+    function scopedKey(baseKey, userId = getCurrentUserId()) {
+      return `${baseKey}__u_${userId || 'guest'}`;
+    }
+
+    async function initializeUserDefaultsIfEmpty(userId) {
+      if (!userId) return;
+      const existingSettings = await dbGetAll('settings');
+      const userSettings = existingSettings.filter((s) => s.userId === userId);
+      if (userSettings.length === 0) {
+        await dbPut('settings', { id: scopedKey('dailyGoal', userId), userId, key: 'dailyGoal', value: 20000 });
+        await dbPut('settings', { id: scopedKey('earningsGoal', userId), userId, key: 'earningsGoal', value: 5000 });
+      }
+    }
+
+    function syncAuthState() {
+      const users = getStoredUsers();
+      state.auth.users = users;
+      const activeId = getActiveSessionUserId();
+      const matched = activeId ? users.find((u) => u.id === activeId) || null : null;
+      state.auth.currentUser = matched;
+      if (!matched) {
+        state.auth.gateMode = users.length === 0 ? 'signup' : 'login';
+        setActiveSessionUserId(null);
+      }
+      updateAuthHeaderUI();
+    }
+
+    function updateAuthHeaderUI() {
+      const labelEl = document.getElementById('auth-header-label');
+      if (!labelEl) return;
+      if (state.auth.currentUser) {
+        labelEl.textContent = state.auth.currentUser.displayName || 'Account';
+      } else {
+        labelEl.textContent = 'Sign In';
+      }
+    }
+
+    async function loadAllData() {
+      syncAuthState();
+      const userId = getCurrentUserId();
+      if (!userId) {
+        state.books = [];
+        state.chapters = [];
+        state.sessions = [];
+        state.contracts = [];
+        state.payouts = [];
+        state.settings = { dailyGoal: 20000, earningsGoal: 5000 };
+        return;
+      }
+
+      await initializeUserDefaultsIfEmpty(userId);
+
+      const allBooks = await dbGetAll('books');
+      state.books = allBooks.filter((b) => b.userId === userId);
+      const userBookIds = new Set(state.books.map((b) => b.id));
+
+      const allChapters = await dbGetAll('chapters');
+      state.chapters = allChapters.filter((c) => c.userId === userId || userBookIds.has(c.bookId));
+
+      const allSessions = await dbGetAll('sessions');
+      state.sessions = allSessions.filter((s) => s.userId === userId);
+
+      const allContracts = await dbGetAll('contracts');
+      state.contracts = allContracts.filter((c) => c.userId === userId || userBookIds.has(c.bookId));
+
+      const allPayouts = await dbGetAll('payouts');
+      state.payouts = allPayouts.filter((p) => p.userId === userId || userBookIds.has(p.bookId));
+
+      const allSettings = await dbGetAll('settings');
+      const userSettings = allSettings.filter((s) => s.userId === userId);
+      state.settings = { dailyGoal: 20000, earningsGoal: 5000 };
+      userSettings.forEach((item) => {
+        state.settings[item.key] = item.value;
+      });
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION, FIRST-SCREEN AUTH GATE & RENDER DISPATCHER
+    // =========================================================================
+    function switchTab(tab) {
+      if (!getCurrentUserId()) {
+        renderApp();
+        return;
+      }
+      state.activeTab = tab;
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const isMatch = btn.getAttribute('data-nav') === tab;
+        btn.classList.toggle('text-[#dc2626]', isMatch);
+        btn.classList.toggle('text-[#a1a1aa]', !isMatch);
+      });
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setWorkspaceVisibility(isAuthenticated) {
+      const header = document.getElementById('app-header');
+      const main = document.getElementById('app-main');
+      const nav = document.getElementById('app-nav');
+      const gate = document.getElementById('auth-gate-screen');
+
+      if (isAuthenticated) {
+        if (header) header.classList.remove('hidden');
+        if (main) main.classList.remove('hidden');
+        if (nav) nav.classList.remove('hidden');
+        if (gate) {
+          gate.classList.add('hidden');
+          gate.innerHTML = '';
+        }
+      } else {
+        if (header) header.classList.add('hidden');
+        if (main) {
+          main.classList.add('hidden');
+          main.innerHTML = '';
+        }
+        if (nav) nav.classList.add('hidden');
+        if (gate) gate.classList.remove('hidden');
+      }
+    }
+
+    function renderApp() {
+      syncAuthState();
+      const currentUser = state.auth.currentUser;
+      const gateEl = document.getElementById('auth-gate-screen');
+      const main = document.getElementById('app-main');
+
+      if (!currentUser) {
+        setWorkspaceVisibility(false);
+        if (gateEl) {
+          gateEl.innerHTML = renderFirstScreenAuthGate(state.auth.gateMode);
+        }
+        return;
+      }
+
+      setWorkspaceVisibility(true);
+      if (!main) return;
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const isMatch = btn.getAttribute('data-nav') === state.activeTab;
+        btn.classList.toggle('text-[#dc2626]', isMatch);
+        btn.classList.toggle('text-[#a1a1aa]', !isMatch);
+      });
+
+      if (state.activeTab === 'dashboard') {
+        main.innerHTML = renderDashboardView();
+      } else if (state.activeTab === 'vault') {
+        main.innerHTML = renderVaultView();
+      } else if (state.activeTab === 'contracts') {
+        main.innerHTML = renderContractsView();
+      } else if (state.activeTab === 'settings') {
+        main.innerHTML = renderSettingsView();
+      }
+    }
+
+    // =========================================================================
+    // 5B. FIRST-SCREEN SIGN UP / LOG IN GATE & MULTI-USER AUTH HANDLERS
+    // =========================================================================
+    function switchAuthGateMode(mode) {
+      state.auth.gateMode = mode;
+      renderApp();
+    }
+
+    function renderFirstScreenAuthGate(mode = 'login') {
+      const users = state.auth.users || [];
+      const activeMode = users.length === 0 ? 'signup' : mode;
+
+      return `
+        <div class="w-full max-w-md mx-auto">
+          <div class="text-center mb-5 space-y-1.5">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-[#dc2626] to-[#450a0a] border border-[#b91c1c]/60 flex items-center justify-center shadow-xl shadow-[#b91c1c]/25">
+              <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/></svg>
+            </div>
+            <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-wider text-[#f4f4f5]">ZX ARCHIVES</h1>
+            <p class="text-xs text-[#a1a1aa]">Private Author Writing Tracker &amp; Manuscript Vault</p>
+          </div>
+
+          <section class="rounded-2xl bg-[#131318] border border-[#2a1216] crimson-glow-box p-4 sm:p-6 space-y-4">
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#0a0a0c] border border-[#2a1216]">
+              <button type="button" onclick="switchAuthGateMode('login')" class="min-h-[40px] rounded-lg text-xs font-semibold transition ${
+                activeMode === 'login' ? 'bg-[#b91c1c] text-white' : 'text-[#a1a1aa] hover:text-[#f4f4f5]'
+              }">
+                Log In
+              </button>
+              <button type="button" onclick="switchAuthGateMode('signup')" class="min-h-[40px] rounded-lg text-xs font-semibold transition ${
+                activeMode === 'signup' ? 'bg-[#b91c1c] text-white' : 'text-[#a1a1aa] hover:text-[#f4f4f5]'
+              }">
+                Sign Up
+              </button>
+            </div>
+
+            ${
+              activeMode === 'login'
+                ? `
+              <form onsubmit="handleGateLoginSubmit(event)" class="space-y-3.5">
+                <div>
+                  <label class="block text-xs text-[#a1a1aa] mb-1">Username or Email *</label>
+                  <input type="text" id="gate-login-id" required autocomplete="username" placeholder="Enter your username or email" class="w-full min-h-[44px] px-3.5 rounded-xl bg-[#0a0a0c] border border-[#2a1216] focus:border-[#dc2626] focus:outline-none text-sm text-[#f4f4f5]" />
+                </div>
+                <div>
+                  <label class="block text-xs text-[#a1a1aa] mb-1">Password *</label>
+                  <div class="relative">
+                    <input type="password" id="gate-login-pass" required autocomplete="current-password" placeholder="Enter your password" class="w-full min-h-[44px] px-3.5 pr-16 rounded-xl bg-[#0a0a0c] border border-[#2a1216] focus:border-[#dc2626] focus:outline-none text-sm text-[#f4f4f5]" />
+                    <button type="button" onclick="togglePasswordVisibility('gate-login-pass', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-[#a1a1aa] hover:text-[#f4f4f5] px-2 py-1">Show</button>
+                  </div>
+                </div>
+                <button type="submit" class="w-full min-h-[46px] rounded-xl bg-gradient-to-r from-[#b91c1c] to-[#dc2626] text-white text-sm font-semibold shadow-lg shadow-[#b91c1c]/25 active:scale-95 transition">
+                  Enter ZX ARCHIVES
+                </button>
+              </form>
+              ${
+                users.length > 0
+                  ? `<div class="pt-2 border-t border-[#2a1216]/60 text-[11px] text-[#a1a1aa] flex flex-wrap items-center gap-1.5">
+                      <span>Local profiles:</span>
+                      ${users
+                        .map(
+                          (u) => `<button type="button" onclick="prefillLoginIdentifier('${escapeHTML(u.identifier)}')" class="px-2 py-0.5 rounded-md bg-[#0a0a0c] border border-[#2a1216] text-[#f4f4f5] hover:border-[#dc2626]">${escapeHTML(u.displayName)}</button>`
+                        )
+                        .join('')}
+                    </div>`
+                  : ''
+              }
+            `
+                : renderSignupFormHTML('gate')
+            }
+          </section>
+        </div>
+      `;
+    }
+
+    function prefillLoginIdentifier(identifier) {
+      const inp = document.getElementById('gate-login-id');
+      if (inp) {
+        inp.value = identifier;
+        inp.focus();
+      }
+    }
+
+    function renderSignupFormHTML(prefix = 'gate') {
+      return `
+        <form onsubmit="handleSignupSubmit(event, '${prefix}')" class="space-y-3">
+          <div>
+            <label class="block text-xs text-[#a1a1aa] mb-1">Author / Display Name *</label>
+            <input type="text" id="${prefix}-signup-name" required placeholder="Your pen name or name" class="w-full min-h-[44px] px-3.5 rounded-xl bg-[#0a0a0c] border border-[#2a1216] focus:border-[#dc2626] focus:outline-none text-sm text-[#f4f4f5]" />
+          </div>
+          <div>
+            <label class="block text-xs text-[#a1a1aa] mb-1">Username or Email *</label>
+            <input type="text" id="${prefix}-signup-id" required autocomplete="username" placeholder="e.g. author@domain.com or @penname" class="w-full min-h-[44px] px-3.5 rounded-xl bg-[#0a0a0c] border border-[#2a1216] focus:border-[#dc2626] focus:outline-none text-sm text-[#f4f4f5]" />
+          </div>
+          <div>
+            <label class="block text-xs text-[#a1a1aa] mb-1">Create Password (min. 6 chars) *</label>
+            <div class="relative">
+              <input type="password" id="${prefix}-signup-pass" required minlength="6" autocomplete="new-password" oninput="updateSignupStrength('${prefix}')" placeholder="Create a password" class="w-full min-h-[44px] px-3.5 pr-16 rounded-xl bg-[#0a0a0c] border border-[#2a1216] focus:border-[#dc2626] focus:outline-none text-sm text-[#f4f4f5]" />
+              <button type="button" onclick="togglePasswordVisibility('${prefix}-signup-pass', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-[#a1a1aa] hover:text-[#f4f4f5] px-2 py-1">Show</button>
+            </div>
+            <div class="flex items-center justify-between mt-1.5 text-[11px]">
+              <span id="${prefix}-pass-label" class="text-[#a1a1aa]">Enter a password</span>
+              <span id="${prefix}-pass-pct" class="tabular-nums text-[#a1a1aa]">0%</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-[#0a0a0c] overflow-hidden mt-1 border border-[#2a1216]/60">
+              <div id="${prefix}-pass-bar" class="h-full bg-[#dc2626] transition-all" style="width: 0%"></div>
+            </div>
+          </div>
+          <button type="submit" class="w-full min-h-[46px] rounded-xl bg-gradient-to-r from-[#b91c1c] to-[#dc2626] text-white text-sm font-semibold shadow-lg shadow-[#b91c1c]/25 active:scale-95 transition">
+            Create Account &amp; Open Archive
+          </button>
+        </form>
+      `;
+    }
+
+    function togglePasswordVisibility(inputId, btnEl) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      if (btnEl) btnEl.textContent = show ? 'Hide' : 'Show';
+    }
+
+    function updateSignupStrength(prefix) {
+      const pw = document.getElementById(`${prefix}-signup-pass`)?.value || '';
+      const info = evaluatePasswordStrength(pw);
+      const lbl = document.getElementById(`${prefix}-pass-label`);
+      const pct = document.getElementById(`${prefix}-pass-pct`);
+      const bar = document.getElementById(`${prefix}-pass-bar`);
+      if (lbl) {
+        lbl.textContent = info.label;
+        lbl.className = `text-[11px] font-medium ${info.color}`;
+      }
+      if (pct) pct.textContent = `${info.score}%`;
+      if (bar) bar.style.width = `${info.score}%`;
+    }
+
+    async function handleSignupSubmit(e, prefix) {
+      e.preventDefault();
+      const displayName = document.getElementById(`${prefix}-signup-name`).value.trim();
+      const identifier = document.getElementById(`${prefix}-signup-id`).value.trim();
+      const password = document.getElementById(`${prefix}-signup-pass`).value;
+
+      if (!displayName || !identifier) {
+        showToast('Please enter your name and username or email', 'error');
+        return;
+      }
+      if (password.length < 6) {
+        showToast('Password must be at least 6 characters', 'error');
+        return;
+      }
+
+      const users = getStoredUsers();
+      const normalizedId = identifier.toLowerCase();
+      if (users.some((u) => u.identifier.toLowerCase() === normalizedId)) {
+        showToast('An account with that username or email already exists. Please Log In.', 'error');
+        state.auth.gateMode = 'login';
+        renderApp();
+        return;
+      }
+
+      try {
+        const saltHex = generateSaltHex(16);
+        const iterations = 150000;
+        const hashHex = await derivePasswordHash(password, saltHex, iterations);
+        const newUser = {
+          id: uid('user'),
+          displayName,
+          identifier,
+          saltHex,
+          iterations,
+          hashHex,
+          createdAt: new Date().toISOString(),
+        };
+        users.push(newUser);
+        saveStoredUsers(users);
+        setActiveSessionUserId(newUser.id);
+        closeModal();
+        await loadAllData();
+        state.activeTab = 'dashboard';
+        renderApp();
+        showToast(`Welcome to ZX ARCHIVES, ${newUser.displayName}`);
+      } catch (err) {
+        showToast('Unable to create account in this browser', 'error');
+      }
+    }
+
+    async function handleGateLoginSubmit(e) {
+      e.preventDefault();
+      const identifier = (document.getElementById('gate-login-id')?.value || '').trim().toLowerCase();
+      const password = document.getElementById('gate-login-pass')?.value || '';
+      const users = getStoredUsers();
+      const matchedUser = users.find((u) => u.identifier.toLowerCase() === identifier);
+
+      if (!matchedUser) {
+        showToast('Account not found. Check your username/email or Sign Up.', 'error');
+        return;
+      }
+
+      try {
+        const candidateHash = await derivePasswordHash(
+          password,
+          matchedUser.saltHex,
+          matchedUser.iterations || 150000
+        );
+        if (candidateHash === matchedUser.hashHex) {
+          setActiveSessionUserId(matchedUser.id);
+          await loadAllData();
+          state.activeTab = 'dashboard';
+          renderApp();
+          showToast(`Signed in as ${matchedUser.displayName}`);
+        } else {
+          showToast('Incorrect password', 'error');
+        }
+      } catch (err) {
+        showToast('Authentication check failed', 'error');
+      }
+    }
+
+    function lockOrSignOutToGate(targetMode = 'login') {
+      setActiveSessionUserId(null);
+      state.auth.currentUser = null;
+      state.auth.gateMode = targetMode;
+      state.books = [];
+      state.chapters = [];
+      state.sessions = [];
+      state.contracts = [];
+      state.payouts = [];
+      closeModal();
+      renderApp();
+      showToast('Signed out to ZX ARCHIVES login gate');
+    }
+
+    function openAuthModal(initialMode = 'login') {
+      const currentUser = state.auth.currentUser;
+      const users = getStoredUsers();
+
+      showModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[10px] uppercase tracking-widest text-[#dc2626] font-semibold">ZX ARCHIVES Accounts</span>
+              <h3 class="font-display text-base sm:text-lg font-bold text-[#f4f4f5]">Account &amp; Session</h3>
+            </div>
+            <button onclick="closeModal()" class="p-2 rounded-xl bg-[#0a0a0c] text-[#a1a1aa] hover:text-[#f4f4f5]">
+              ${ICONS.x('w-4 h-4')}
+            </button>
+          </div>
+
+          ${
+            currentUser
+              ? `
+            <div class="p-3 rounded-xl bg-[#0a0a0c] border border-[#2a1216] flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-[#f4f4f5] truncate">${escapeHTML(currentUser.displayName)}</div>
+                <div class="text-[11px] text-[#a1a1aa] truncate">${escapeHTML(currentUser.identifier)}</div>
+              </div>
+              <button type="button" onclick="lockOrSignOutToGate('login')" class="min-h-[38px] px-3 rounded-xl bg-[#b91c1c] text-white text-xs font-semibold shrink-0">
+                Sign Out / Switch
+              </button>
+            </div>
+          `
+              : ''
+          }
+
+          ${
+            users.length > 0
+              ? `<div class="space-y-1.5">
+                  <div class="text-[11px] text-[#a1a1aa]">Registered Accounts on Device (${users.length})</div>
+                  <div class="space-y-1.5">
+                    ${users
+                      .map(
+                        (u) => `
+                      <div class="p-2.5 rounded-xl bg-[#0a0a0c] border border-[#2a1216]/80 flex items-center justify-between text-xs">
+                        <span class="font-semibold text-[#f4f4f5] truncate">${escapeHTML(u.displayName)} <span class="text-[#a1a1aa] font-normal">(${escapeHTML(u.identifier)})</span></span>
+                        <button type="button" onclick="lockOrSignOutToGate('login')" class="text-[#dc2626] font-semibold shrink-0 ml-2">Log In</button>
+                      </div>
+                    `
+                      )
+                      .join('')}
+                  </div>
+                </div>`
+              : ''
+          }
+
+          <div class="pt-2 border-t border-[#2a1216]/60">
+            <div class="text-xs font-bold text-[#f4f4f5] mb-2">${initialMode === 'signup' ? 'Create Another Account' : 'Create New Account'}</div>
+            ${renderSignupFormHTML('modal')}
+          </div>
+        </div>
+      `);
+    }
+
+    // =========================================================================
+    // 6. VIEW 1: DAILY WORDS GOAL TRACKER (DASHBOARD)
+    // =========================================================================
+    function renderDashboardView() {
+      const stats = computeWritingStats();
+      const fin = computeFinancialStats();
+      const goalHit = stats.todayWords >= stats.dailyGoal;
+
+      const radius = 78;
+      const circumference = 2 * Math.PI * radius;
+      const strokeOffset = circumference - (stats.pct / 100) * circumference;
+
+      const recentSessions = [...state.sessions]
+        .sort((a, b) => (b.date + (b.createdAt || '')).localeCompare(a.date + (a.createdAt || '')))
+        .slice(0, 6);
+
+      const nextBookTitle = fin.nextContract
+        ? (state.books.find((b) => b.id === fin.nextContract.bookId)?.title || 'Untitled Book')
+        : null;
+
+      return `
+        <div class="space-y-4">
+          <!-- HERO DAILY WORDS PROGRESS CARD -->
+          <section class="rounded-2xl bg-[#131318] border ${goalHit ? 'border-[#dc2626] crimson-goal-hit' : 'border-[#2a1216] crimson-glow-box'} p-4 sm:p-6 relative overflow-hidden">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <span class="text-[11px] uppercase tracking-widest text-[#dc2626] font-semibold">Words Tracker Target</span>
+                <h2 class="font-display text-lg sm:text-xl font-bold text-[#f4f4f5] mt-0.5">${formatNumber(stats.dailyGoal)} Words / Day</h2>
+              </div>
+              <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0a0a0c] border border-[#2a1216]">
+                ${ICONS.flame(`w-4 h-4 ${stats.streak > 0 ? 'text-[#dc2626]' : 'text-[#a1a1aa]'}`)}
+                <span class="text-xs font-bold tabular-nums text-[#f4f4f5]">${stats.streak}d</span>
+                <span class="text-[11px] text-[#a1a1aa]">Streak</span>
+              </div>
+            </div>
+
+            <!-- Progress Ring + Readout -->
+            <div class="flex flex-col sm:flex-row items-center gap-5 my-2">
+              <div class="relative w-44 h-44 flex items-center justify-center shrink-0">
+                <svg class="w-full h-full -rotate-90" viewBox="0 0 184 184">
+                  <circle cx="92" cy="92" r="${radius}" stroke="#1f1417" stroke-width="12" fill="transparent" />
+                  <circle
+                    cx="92"
+                    cy="92"
+                    r="${radius}"
+                    stroke="url(#crimsonGrad)"
+                    stroke-width="12"
+                    stroke-linecap="round"
+                    fill="transparent"
+                    stroke-dasharray="${circumference}"
+                    stroke-dashoffset="${strokeOffset}"
+                    style="transition: stroke-dashoffset 0.6s ease;"
+                  />
+                  <defs>
+                    <linearGradient id="crimsonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#991b1b" />
+                      <stop offset="50%" stop-color="#dc2626" />
+                      <stop offset="100%" stop-color="#f87171" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-2">
+                  <span class="text-2xl sm:text-3xl font-bold tabular-nums text-[#f4f4f5] tracking-tight">${stats.rawPct}%</span>
+                  <span class="text-[11px] text-[#a1a1aa] uppercase tracking-wider mt-0.5">${goalHit ? 'Goal Hit' : 'Completed'}</span>
+                </div>
+              </div>
+
+              <div class="flex-1 w-full space-y-3">
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div class="p-3 rounded-xl bg-[#0a0a0c]/90 border border-[#2a1216]">
+                    <div class="text-[11px] text-[#a1a1aa]">Written Today</div>
+                    <div class="text-lg sm:text-xl font-bold tabular-nums text-[#f4f4f5] mt-0.5">${formatNumber(stats.todayWords)}</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-[#0a0a0c]/90 border border-[#2a1216]">
+                    <div class="text-[11px] text-[#a1a1aa]">Remaining</div>
+                    <div class="text-lg sm:text-xl font-bold tabular-nums ${goalHit ? 'text-emerald-400' : 'text-[#dc2626]'} mt-0.5">
+                      ${goalHit ? '0 (Done!)' : formatNumber(stats.remaining)}
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Fast Action Buttons -->
+                <div class="grid grid-cols-2 gap-2.5">
+                  <button onclick="openSessionModal('count')" class="min-h-[46px] px-3 rounded-xl bg-gradient-to-r from-[#b91c1c] to-[#dc2626] hover:brightness-110 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-lg shadow-[#b91c1c]/25 transition active:scale-95">
+                    ${ICONS.plusCircle('w-4 h-4')}
+                    <span>+ Log Words</span>
+                  </button>
+                  <button onclick="openSessionModal('draft')" class="min-h-[46px] px-3 rounded-xl bg-[#0a0a0c] hover:bg-[#191921] border border-[#2a1216] hover:border-[#b91c1c]/60 text-[#f4f4f5] text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-95">
+                    ${ICONS.fileText('w-4 h-4 text-[#dc2626]')}
+                    <span>Paste / Upload</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- STREAK & VELOCITY METRICS -->
+          <section class="grid grid-cols-3 gap-2.5">
+            <div class="rounded-2xl bg-[#131318] border border-[#2a1216] p-3">
+              <div class="text-[11px] text-[#a1a1aa] truncate">7-Day Total</div>
+              <div class="text-sm sm:text-base font-bold tabular-nums text-[#f4f4f5] mt-1 truncate">${formatNumber(stats.weekTotal)}</div>
+              <div class="text-[10px] text-[#a1a1aa]/70 mt-0.5">words</div>
+            </div>
+            <div class="rounded-2xl bg-[#131318] border border-[#2a1216] p-3">
+              <div class="text-[11px] text-[#a1a1aa] truncate">30-Day Total</div>
+              <div class="text-sm sm:text-base font-bold tabular-nums text-[#f4f4f5] mt-1 truncate">${formatNumber(stats.monthTotal)}</div>
+              <div class="text-[10px] text-[#a1a1aa]/70 mt-0.5">words</div>
+            </div>
+            <div class="rounded-2xl bg-[#131318] border border-[#2a1216] p-3">
+              <div class="text-[11px] text-[#a1a1aa] truncate">Daily Avg</div>
+              <div class="text-sm sm:text-base font-bold tabular-nums text-[#dc2626] mt-1 truncate">${formatNumber(stats.avgDaily30)}</div>
+              <div class="text-[10px] text-[#a1a1aa]/70 mt-0.5">30d pace</div>
+            </div>
+          </section>
+
+          <!-- 30-DAY DAILY TARGET HEATMAP & VELOCITY BARS -->
+          <section class="rounded-2xl bg-[#131318] border border-[#2a1216] p-4">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="font-display text-sm font-bold tracking-wide text-[#f4f4f5]">30-Day Daily Target Log</h3>
+                <p class="text-[11px] text-[#a1a1aa]">Glowing crimson = daily word goal (${formatNumber(stats.dailyGoal)}) hit</p>
+              </div>
+              <div class="flex items-center gap-2 text-[10px] text-[#a1a1aa]">
+                <span class="inline-block w-2.5 h-2.5 rounded-sm bg-[#dc2626] shadow shadow-[#b91c1c]"></span>
+                <span>Goal Hit</span>
+              </div>
+            </div>
+
+            <div class="h-24 flex items-end gap-1 pt-3 pb-1 px-1 bg-[#0a0a0c]/70 rounded-xl border border-[#2a1216]/60">
+              ${stats.last30Days
+                .map((d) => {
+                  const ratio = Math.min(100, Math.round((d.words / stats.dailyGoal) * 100));
+                  const barHeight = d.words === 0 ? 6 : Math.max(14, ratio);
+                  const barColor = d.hitGoal
+                    ? 'bg-gradient-to-t from-[#b91c1c] to-[#dc2626] shadow-[0_0_10px_rgba(220,38,38,0.65)]'
+                    : d.words > 0
+                    ? 'bg-[#b91c1c]/45'
+                    : 'bg-zinc-800/70';
+                  return `
+                    <div title="${d.date}: ${formatNumber(d.words)} words" class="flex-1 h-full flex flex-col justify-end items-center">
+                      <div class="w-full rounded-t-sm ${barColor} transition-all" style="height: ${barHeight}%"></div>
+                    </div>
+                  `;
+                })
+                .join('')}
+            </div>
+            <div class="flex justify-between text-[10px] text-[#a1a1aa]/70 mt-1.5 px-0.5 tabular-nums">
+              <span>${stats.last30Days[0].date.slice(5)}</span>
+              <span>15 days ago</span>
+              <span class="text-[#dc2626] font-semibold">Today</span>
+            </div>
+          </section>
+
+          <!-- EARNINGS & CONTRACT SNAPSHOT -->
+          <section class="rounded-2xl bg-[#131318] border border-[#2a1216] p-4">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                ${ICONS.coins('w-4 h-4 text-[#dc2626]')}
+                <h3 class="font-display text-sm font-bold tracking-wide text-[#f4f4f5]">Royalties & Contract Snapshot</h3>
+              </div>
+              <button onclick="switchTab('contracts')" class="text-xs text-[#dc2626] hover:underline font-medium flex items-center gap-0.5">
+                <span>Ledger</span>
+                ${ICONS.chevronRight('w-3.5 h-3.5')}
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 mb-3">
+              <div class="p-3 rounded-xl bg-[#0a0a0c] border border-[#2a1216]">
+                <div class="text-[11px] text-[#a1a1aa]">Paid Out</div>
+                <div class="text-lg font-bold tabular-nums text-emerald-400 mt-0.5">${formatCurrency(fin.paidTotal)}</div>
+              </div>
+              <div class="p-3 rounded-xl bg-[#0a0a0c] border border-[#2a1216]">
+                <div class="text-[11px] text-[#a1a1aa]">Pending / Approved</div>
+                <div class="text-lg font-bold tabular-nums text-amber-400 mt-0.5">${formatCurrency(fin.pendingTotal)}</div>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-[11px] tabular-nums">
+                <span class="text-[#a1a1aa]">Milestone Goal (${formatCurrency(fin.earningsGoal)})</span>
+                <span class="text-[#f4f4f5] font-semibold">${fin.milestonePct}%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-[#0a0a0c] overflow-hidden border border-[#2a1216]/70">
+                <div class="h-full bg-gradient-to-r from-[#b91c1c] to-[#dc2626] rounded-full" style="width: ${fin.milestonePct}%"></div>
+              </div>
+            </div>
+
+            ${
+              fin.nextContract
+                ? `
+              <div class="mt-3 pt-3 border-t border-[#2a1216]/60 flex items-center justify-between gap-2 text-xs">
+                <div class="min-w-0">
+                  <span class="text-[#a1a1aa]">Next Deadline:</span>
+                  <span class="text-[#f4f4f5] font-medium truncate"> ${escapeHTML(nextBookTitle)} (${escapeHTML(fin.nextContract.platform)})</span>
+                </div>
+                <span class="px-2 py-0.5 rounded-md bg-[#b91c1c]/20 border border-[#b91c1c]/40 text-[#dc2626] text-[11px] font-semibold tabular-nums shrink-0">
+                  ${fin.nextContract.milestoneDate}
+                </span>
+              </div>
+            `
+                : `
+              <div class="mt-3 pt-3 border-t border-[#2a1216]/60 flex items-center justify-between gap-2 text-xs">
+                <span class="text-[#a1a1aa]">No active contract milestones logged yet.</span>
+                <button onclick="openContractModal()" class="text-[#dc2626] hover:underline font-semibold shrink-0">+ Add Deal</button>
+              </div>
+            `
+            }
+          </section>
+
+          <!-- RECENT WRITING SESSIONS LOG -->
+          <section class="rounded-2xl bg-[#131318] border border-[#2a1216] p-4">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-display text-sm font-bold tracking-wide text-[#f4f4f5]">Recent Writing Logs</h3>
+              <span class="text-[11px] text-[#a1a1aa] tabular-nums">${state.sessions.length} total entries</span>
+            </div>
+
+            ${
+              recentSessions.length === 0
+                ? `<p class="text-xs text-[#a1a1aa] py-4 text-center">No writing sessions logged yet. Tap "+ Log Words" to start your daily streak.</p>`
+                : `<div class="space-y-2">
+                  ${recentSessions
+                    .map((s) => {
+                      const book = state.books.find((b) => b.id === s.bookId);
+                      return `
+                        <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-[#0a0a0c] border border-[#2a1216]/70">
+                          <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-1.5">
+                              <span class="text-xs font-semibold text-[#f4f4f5] truncate">${escapeHTML(book ? book.title : 'General Sprint')}</span>
+                              <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#131318] text-[#a1a1aa] tabular-nums shrink-0">${s.date}</span>
+                            </div>
+                            ${s.note ? `<p class="text-[11px] text-[#a1a1aa] truncate mt-0.5">${escapeHTML(s.note)}</p>` : ''}
+                          </div>
+                          <div class="flex items-center gap-2 shrink-0">
+                            <span class="text-xs font-bold tabular-nums text-[#dc2626]">+${formatNumber(s.wordCount)}</span>
+                            <button onclick="deleteSession('${s.id}')" title="Delete log" class="p-1.5 rounded-lg text-[#a1a1aa] hover:text-red-400 hover:bg-[#131318] transition">
+                              ${ICONS.trash('w-3.5 h-3.5')}
+                            </button>
+                          </div>
+                        </div>
+                      `;
+                    })
+                    .join('')}
+                </div>`
+            }
+          </section>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. VIEW 4: SETTINGS, BACKUP & MULTI-USER ACCOUNT CONTROLS
+    // =========================================================================
+    function renderSettingsView() {
+      const currentUser = state.auth.currentUser;
+      const users = state.auth.users || [];
+
+      return `
+        <div class="space-y-4">
+          <div>
+            <h2 class="font-display text-lg sm:text-xl font-bold text-[#f4f4f5]">Settings &amp; Vault Backup</h2>
+            <p class="text-xs text-[#a1a1aa]">Account switcher, daily targets &amp; offline snapshots</p>
+          </div>
+
+          <section class="rounded-2xl bg-[#131318] border border-[#2a1216] p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <h3 class="font-display text-sm font-bold text-[#f4f4f5]">Active Author Account</h3>
+                <p class="text-[11px] text-[#a1a1aa] truncate">
+                  ${currentUser ? `<strong class="text-[#f4f4f5]">${escapeHTML(currentUser.displayName)}</strong> (${escapeHTML(currentUser.identifier)})` : 'Not signed in'}
+                </p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="openAuthModal('signup')" class="min-h-[38px] px-3 rounded-xl bg-[#0a0a0c] hover:bg-[#191921] border border-[#2a1216] text-xs font-semibold text-[#f4f4f5]">
+                  New User
+                </button>
+                <button type="button" onclick="lockOrSignOutToGate('login')" class="min-h-[38px] px-3 rounded-xl bg-[#b91c1c] text-white text-xs font-semibold">
+                  Sign Out
+                </button>
+              </div>
+            </div>
+
+            <div class="text-[11px] text-[#a1a1aa] pt-1 border-t border-[#2a1216]/60">
+              ${users.length} account(s) stored locally on this device. Each account keeps its own separate books, chapters, writing logs, contracts, and payouts.
+            </div>
+          </section>
+
+          <form onsubmit="saveGoalsSettings(event)" class="rounded-2xl bg-[#131318] border border-[#2a1216] p-4 space-y-3.5">
+            <h3 class="font-display text-sm font-bold text-[#f4f4f5]">Writing & Earnings Targets</h3>
+
+            <div>
+              <label class="block text-xs text-[#a1a1aa] mb-1">Daily Word Count Goal</label>
+              <input type="number" id="set-daily-goal" min="500" step="500" value="${state.settings.dailyGoal}" required class="w-full min-h-[44px] px-3.5 rounded-xl bg-[#0a0a0c] border border-[#2a1216] focus:border-[#dc2626] focus:outline-none text-sm tabular-nums text-[#f4f4f5]" />
+            </div>
+
+            <div>
+              <label class="block text-xs text-[#a1a1aa] mb-1">Earnings Milestone Goal (USD)</label>
+              <input type="number" id="set-earnings-goal" min="100" step="100" value="${state.settings.earningsGoal}" required class="w-full min-h-[44px] px-3.5 rounded-xl bg-[#0a0a0c] border border-[#2a1216] focus:border-[#dc2626] focus:outline-none text-sm tabular-nums text-[#f4f4f5]" />
+            </div>
+
+            <button type="submit" class="w-full min-h-[44px] rounded-xl bg-gradient-to-r from-[#b91c1c] to-[#dc2626] text-white text-xs font-semibold shadow-md shadow-[#b91c1c]/20 active:scale-95 transition">
+              Save Targets
+            </button>
+          </form>
+
+          <section class="rounded-2xl bg-[#131318] border border-[#2a1216] p-4 space-y-3">
+            <div class="flex items-center gap-2">
+              ${ICONS.hardDrive('w-4 h-4 text-[#dc2626]')}
+              <h3 class="font-display text-sm font-bold text-[#f4f4f5]">iCloud / iPhone Files Backup</h3>
+            </div>
+            <p class="text-xs text-[#a1a1aa] leading-relaxed">
+              All manuscripts, cover images, daily 20k logs, and platform contracts are stored locally on your device (<strong class="text-[#f4f4f5]">${storageMode === 'indexeddb' ? 'IndexedDB' : 'Local Storage'}</strong>). Export a JSON snapshot anytime to save in iPhone Files or transfer across devices.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+              <button onclick="exportBackupJSON()" class="min-h-[46px] px-4 rounded-xl bg-[#0a0a0c] hover:bg-[#191921] border border-[#b91c1c]/60 text-[#f4f4f5] text-xs font-semibold flex items-center justify-center gap-2 transition active:scale-95">
+                ${ICONS.download('w-4 h-4 text-[#dc2626]')}
+                <span>Export Full Backup (.json)</span>
+              </button>
+              <label class="min-h-[46px] px-4 rounded-xl bg-[#0a0a0c] hover:bg-[#191921] border border-[#2a1216] text-[#f4f4f5] text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition active:scale-95">
+                ${ICONS.upload('w-4 h-4 text-[#a1a1aa]')}
+                <span>Import Backup (.json)</span>
+                <input type="file" accept=".json,application/json" class="hidden" onchange="importBackupJSON(event)" />
+              </label>
+            </div>
+          </section>
+
+          <section class="rounded-2xl bg-[#131318] border border-[#2a1216] p-4 space-y-2">
+            <h3 class="font-display text-sm font-bold text-[#f4f4f5]">ZX ARCHIVES — Static Web Companion</h3>
+            <p class="text-xs text-[#a1a1aa] leading-relaxed">
+              Built as a self-contained static web application with per-user data isolation, offline storage, and JSON backup/restore for friends and collaborators.
+            </p>
+          </section>
+
+          <section class="rounded-2xl bg-[#131318] border border-red-900/50 p-4 space-y-2.5">
+            <h3 class="font-display text-sm font-bold text-red-400">Reset Current Account Vault</h3>
+            <p class="text-xs text-[#a1a1aa]">Clear all books, chapters, writing logs, and contracts for the currently signed-in account.</p>
+            <button onclick="confirmResetVault()" class="min-h-[42px] px-4 rounded-xl bg-red-950/60 hover:bg-red-900/60 border border-red-800/60 text-red-300 text-xs font-semibold transition">
+              Erase Current Account Data
+            </button>
+          </section>
+        </div>
+      `;
+    }
+
+    async function saveGoalsSettings(e) {
+      e.preventDefault();
+      const dailyGoal = Math.max(500, Number(document.getElementById('set-daily-goal').value || 20000));
+      const earningsGoal = Math.max(100, Number(document.getElementById('set-earnings-goal').value || 5000));
+      state.settings.dailyGoal = dailyGoal;
+      state.settings.earningsGoal = earningsGoal;
+      await dbPut('settings', { key: 'dailyGoal', value: dailyGoal });
+      await dbPut('settings', { key: 'earningsGoal', value: earningsGoal });
+      showToast('Daily & milestone goals updated');
+      renderApp();
+    }
+
+    // =========================================================================
+    // 10. MODAL SYSTEM & INTERACTIVE DRAWERS
+    // =========================================================================
+    function showModal(htmlContent) {
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `
+        <div class="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 z-50" onclick="if(event.target === this) closeModal()">
+          <div class="w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-[#131318] border-t sm:border border-[#2a1216] shadow-2xl p-4 sm:p-6 relative">
+            ${htmlContent}
+          </div>
+        </div>
+      `;
+      root.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      root.classList.add('hidden');
+      root.innerHTML = '';
+    }
+
+    // -------------------------------------------------------------------------
+    // MODAL A: + LOG SESSION (Direct Word Count OR Paste/Upload Chapter Draft)
+    // -------------------------------------------------------------------------
+    let sessionMode = 'count';
+
+    function openSessionModal(initialMode = 'count', preselectedBookId = '') {
+      sessionMode = initialMode;
+      const defaultBook = preselectedBookId || (state.books[0]?.id || '');
+
+      showModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-base sm:text-lg font-bold text-[#f4f4f5]">Log Writing Session</h3>
+            <button onclick="closeModal()" class="p-2 rounded-xl bg-[#0a0a0c] text-[#a1a1aa] hover:text-[#f4f4f5]">
+              ${ICONS.x('w-4 h-4')}
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#0a0a0c] border border-[#2a1216]">
+            <button type="button" id="tab-sess-count" onclick="switchSessionMode('count')" class="min-h-[38px] rounded-lg text-xs font-semibold transition ${
+              sessionMode === 'count' ? 'bg-[#b91c1c] text-white' : 'text-[#a1a1aa] hover:text-[#f4f4f5]'
+            }">
+              Direct Word Count
+            </button>
+            <button type="button" id="tab-sess-draft" onclick="switchSessionMode('draft')" class="min-h-[38px] rounded-lg text-xs font-semibold transition ${
+              sessionMode === 'draft' ? 'bg-[#b91c1c] text-white' : 'text-[#a1a1aa] hover:text-[#f4f4f5]'
+            }">
+              Paste / Upload Draft
+            </button>
+          </div>
+
+          <form onsubmit="submitSessionLog(event)" class="space-y-3.5">
+            <div>
+              <label class="block text-xs text-[#a1a1aa] mb-1">Assign to Book Project</label>
+              <select id="sess-book" class="w-full min-h-[44px] px-3 rounded-xl bg-[#0a0a0c] border border-[#2a1216] text-xs sm:text-sm text-[#f4f4f5] focus:border-[#dc2626] focus:outline-none">
+                ${state.books
+                  .map(
+                    (b) => `<option value="${b.id}" ${b.id === defaultBook ? 'selected' : ''}>${escapeHTML(b.title)}</option>`
+                  )
+                  .join('')}
+                <option value="" ${!defaultBook ? 'selected' : ''}>General / Unassigned Sprint</option>
+              </select>
+            </div>
+
+            <div id="panel-sess-count" class="${sessionMode === 'count' ? '' : 'hidden'} space-y-2.5">
+              <label class="block text-xs text-[#a1a1aa]">Words Written</label>
+              <input type="number" id="sess-words-input" min="1" placeholder="e.g. 5000" class="w-full min-h-[48px] px-3.5 rounded-xl bg-[#0a0a0c] border border-[#2a1216] text-base font-bold tabular-nums text-[#f4f4f5] focus:border-[#dc2626] focus:outline-none" />
+              <div class="grid grid-cols-4 gap-1.5">
+                <button type="button" onclick="addQuickWords(1000)" class="min-h-[38px] rounded-lg bg-[#0a0a0c] hover:bg-[#191921] border border-[#2a1216] text-xs font-semibold text-[#f4f4f5] tabular-nums">+1,000</button>
+                <button type="button" onclick="addQuickWords(2500)" class="min-h-[38px] rounded-lg bg-[#0a0a0c] hover:bg-[#191921] border border-[#2a1216] text-xs font-semibold text-[#f4f4f5] tabular-nums">+2,500</button>
+                <button type="button" onclick="addQuickWords(5000)" class="min-h-[38px] rounded-lg bg-[#0a0a0c] hover:bg-[#191921] border border-[#2a1216] text-xs font-semibold text-[#f4f4f5] tabular-nums">+5,000</button>
+                <button type="button" onclick="addQuickWords(10000)" class="min-h-[38px] rounded-lg bg-[#0a0a0c] hover:bg-[#191921] border border-[#b91c1c]/50 text-xs font-semibold text-[#dc2626] tabular-nums">+10,000</button>
+              </div>
+            </div>
+
+            <div id="panel-sess-draft" class="${sessionMode === 'draft' ? '' : 'hidden'} space-y-2.5">
+              <div class="flex items-center justify-between">
+                <label class="text-xs text-[#a1a1aa]">Paste Text or Upload (.txt, .md, .docx)</label>
+                <label class="px-2.5 py-1 rounded-lg bg-[#0a0a0c] border border-[#b91c1c]/50 text-[11px] font-medium text-[#dc2626] cursor-pointer hover:bg-[#191921]">
+                  <span>Upload File</span>
+                  <input type="file" accept=".txt,.md,.docx" class="hidden" onchange="handleDraftFileForSession(event)" />
+                </label>
+              </div>
+              <textarea id="sess-draft-text" rows="5" oninput="updateLiveDraftCount()" placeholder="Paste your chapter draft here to auto-calculate exact word count..." class="w-full p-3 rounded-xl bg-[#0a0a0c] border border-[#2a1216] text-xs sm:text-sm text-[#f4f4f5] focus:border-[#dc2626] focus:outline-none leading-relaxed"></textarea>
+              <div class="flex items-center justify-between text-xs px-1">
+                <span class="text-[#a1a1aa]">Auto-Detected Word Count:</span>
+                <span id="sess-draft-count" class="font-bold tabular-nums text-[#dc2626]">0 words</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs text-[#a1a1aa] mb-1">Date</label>
+                <input type="date" id="sess-date" value="${getTodayStr()}" required class="w-full min-h-[44px] px-3 rounded-xl bg-[#0a0a0c] border border-[#2a1216] text-xs text-[#f4f4f5] tabular-nums" />
+              </div>
+              <div>
+                <label class="block text-xs text-[#a1a1aa] mb-1">Session Note</label>
+                <input type="text" id="sess-note" placeholder="e.g. Ch 1 sprint" class="w-full min-h-[44px] px-3 rounded-xl bg-[#0a0a0c] border border-[#2a1216] text-xs text-[#f4f4f5]" />
+              </div>
+            </div>
+
+            <button type="submit" class="w-full min-h-[48px] rounded-xl bg-gradient-to-r from-[#b91c1c] to-[#dc2626] text-white text-sm font-semibold shadow-lg shadow-[#b91c1c]/25 active:scale-95 transition">
+              Add to Daily Tracker
+            </button>
+          </form>
+        </div>
+      `);
+    }
+
+    function switchSessionMode(mode) {
+      sessionMode = mode;
+      const countTab = document.getElementById('tab-sess-count');
+      const draftTab = document.getElementById('tab-sess-draft');
+      const countPanel = document.getElementById('panel-sess-count');
+      const draftPanel = document.getElementById('panel-sess-draft');
+
+      if (mode === 'count') {
+        countTab.className = 'min-h-[38px] rounded-lg text-xs font-semibold transition bg-[#b91c1c] text-white';
+        draftTab.className = 'min-h-[38px] rounded-lg text-xs font-semibold transition text-[#a1a1aa] hover:text-[#f4f4f5]';
+        countPanel.classList.remove('hidden');
+        draftPanel.classList.add('hidden');
+      } else {
+        draftTab.className = 'min-h-[38px] rounded-lg text-xs font-semibold transition bg-[#b91c1c] text-white';
+        countTab.className = 'min-h-[38px] rounded-lg text-xs font-semibold transition text-[#a1a1aa] hover:text-[#f4f4f5]';
+        draftPanel.classList.remove('hidden');
+        countPanel.classList.add('hidden');
+      }
+    }
+
+    function addQuickWords(delta) {
+      const input = document.getElementById('sess-words-input');
+      const current = Number(input.value || 0);
+      input.value = current + delta;
+    }
+
+    function updateLiveDraftCount() {
+      const txt = document.getElementById('sess-draft-text')?.value || '';
+      const words = countWords(txt);
+      const label = document.getElementById('sess-draft-count');
+      if (label) label.textContent = `${formatNumber(words)} words`;
+    }
+
+    async function extractTextFromUploadedFile(file) {
+      const name = file.name.toLowerCase();
+      if (name.endsWith('.docx')) {
+        if (window.mammoth) {
+          const arrayBuffer = await file.arrayBuffer();
+          const result = await window.mammoth.extractRawText({ arrayBuffer });
+          return result.value || '';
+        } else {
+          throw new Error('DOCX parser unavailable offline; please use .txt or .md');
+        }
+      }
+      return await file.text();
+    }
+
+    async function handleDraftFileForSession(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await extractTextFromUploadedFile(file);
+        const area = document.getElementById('sess-draft-text');
+        area.value = text;
+        updateLiveDraftCount();
+        showToast(`Loaded "${file.name}" (${formatNumber(countWords(text))} words)`);
+      } catch (err) {
+        showToast(err.message || 'Failed to read file', 'error');
+      }
+    }
+
+    async function submitSessionLog(e) {
+      e.preventDefault();
+      let words = 0;
+      if (sessionMode === 'count') {
+        words = Number(document.getElementById('sess-words-input').value || 0);
+      } else {
+        const draftText = document.getElementById('sess-draft-text').value || '';
+        words = countWords(draftText);
+      }
+
+      if (words <= 0) {
+        showToast('Please enter or paste at least 1 word', 'error');
+        return;
+      }
+
+      const sessionObj = {
+        id: uid('sess'),
+        userId: getCurrentUserId(),
+        bookId: document.getElementById('sess-book').value || '',
+        date: document.getElementById('sess-date').value || getTodayStr(),
+        wordCount: words,
+        note: document.getElementById('sess-note').value.trim(),
+        source: 'manual',
+        createdAt: new Date().toISOString(),
+      };
+
+      await dbPut('sessions', sessionObj);
+      state.sessions.push(sessionObj);
+      closeModal();
+      showToast(`+${formatNumber(words)} words logged to tracker!`);
+      renderApp();
+    }
+
+    async function deleteSession(id) {
+      await dbDelete('sessions', id);
+      state.sessions = state.sessions.filter((s) => s.id !== id);
+      showToast('Session entry deleted');
+      renderApp();
+    }
+
+    // -------------------------------------------------------------------------
+    // MODAL B: CREATE / EDIT BOOK
+    // -------------------------------------------------------------------------
+    let tempCoverDataUrl = '';
+
+    function openBookFormModal(bookId = null) {
+      const book = bookId ? state.books.find((b) => b.id === bookId) : null;
+      tempCoverDataUrl = book?.coverDataUrl || '';
+
+      showModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-base sm:text-lg font-bold text-[#f4f4f5]">${book ? 'Edit Manuscript' : 'New Book Project'}</h3>
+            <button onclick="closeModal()" class="p-2 rounded-xl bg-[#0a0a0c] text-[#a1a1aa] hover:text-[#f4f4f5]">
+              ${ICONS.x('w-4 h-4')}
+            </button>
+          </div>
+
+          <form onsubmit="saveBookForm(event, '${book ? book.id : ''}')" class="space-y-3.5">
+            <div>
+              <label class="block text-xs text-[#a1a1aa] mb-1">Book Title *</label>
+              <input type="text" id="book-title" required value="${escapeHTML(book?.title || '')}" placeholder="Enter your book title" class="w-full min-h-[44px] px-3.5 rounded-xl bg-[#0a0a0c] border border-[#2a1216] text-sm text-[#f4f4f5] focus:border-[#dc2626] focus:outline-none" />
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="text-xs text-[#a1a1aa]">Cover Art (Upload or Gothic Gradient)</label>
+                <label class="px-2.5 py-1 rounded-lg bg-[#0a0a0c] border border-[#b91c1c]/50 text-[11px] font-medium text-[#dc2626] cursor-pointer">
+                  <span>Upload Image</span>
+                  <input type="file" accept="image/*" class="hidden" onchange="handleCoverImageUpload(event)" />
+                </label>
+              </div>
+              <div class="flex items-center gap-3">
+                <div id="cover-preview-box" class="w-14 h-20 rounded-xl border border-[#b91c1c]/50 shrink-0" style="${
+                  tempCoverDataUrl
+                    ? `background-image:url('${tempCoverDataUrl}'); background-size:cover; background-position:center;`
+                    : `background:${(GRADIENT_PRESETS.find((g) => g.id === (book?.coverPreset || 'crimson-abyss')) || GRADIENT_PRESETS[0]).css};`
+                }"></div>
+                <div class="flex-1 space-y-1.5">
+                  <select id="book-preset" onchange="previewPresetCover()" class="w-full min-h-[40px] px-3 rounded-xl bg-[#0a0a0c] border border-[#2a1216] text-xs text-[#f4f4f5]">
+                    ${GRADIENT_PRESETS.map(
+                      (g) => `<option value="${g.id}" ${book?.coverPreset === g.id ? 'selected' : ''}>${g.name}</option>`
+                    ).join('')}
+                  </select>
+                  ${
+                    tempCoverDataUrl
+                      ? `<button type="button" onclick="clearUploadedCover()" class="text-[11px] text-red-400 hover:underline">Remove uploaded image</button>`
+                      : `<p class="text-[10px] text-[#a1a1aa]">Images are auto-compressed for fast offline storage.</p>`
+                  }
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs text-[#a1a1aa] mb-1">Status</label>
+                <select id="book-status" class="w-full min-h-[44px] px-3 rounded-xl bg-[#0a0a0c] border border-[#2a1216] text-xs text-[#f4f4f5]">
+                  ${BOOK_STATUSES.map(
+                    (st) => `<option value="${st}" ${(book?.status || 'Drafting') === st ? 'selected' : ''}>${st}</option>`
+                  ).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-[#a1a1aa] mb-1">Target Word Count</label>
+                <input type="number" id="book-target" min="1000" step="1000" value="${book?.targetWords || 120000}" class="w-full min-h-[44px] px-3 rounded-xl bg-[#0a0a0c] border border-[#2a1216] text-xs text-[#f4f4f5] tabular-nums" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs text-[#a1a1aa] mb-1">Genres / Tropes (comma separated)</label>
+              <input type="text" id="book-genres" value="${escapeHTML((book?.genres || []).join(', '))}" placeholder="Gothic Romance, Dark Academia, Werewolf" class="w-full min-h-[44px] px-3.5 rounded-xl bg-[#0a0a0c] border border-[#2a1216] text-xs text-[#f4f4f5]" />
+            </div>
+
+            <div>
+              <label class="block text-xs text-[#a1a1aa] mb-1">Platform / Live Portfolio Link</label>
+              <input type="url" id="book-url" value="${escapeHTML(book?.liveUrl || '')}" placeholder="https://zaheer452.github.io" class="w-full min-h-[44px] px-3.5 rounded-xl bg-[#0a0a0c] border border-[#2a1216] text-xs text-[#f4f4f5]" />
+            </div>
+
+            <div>
+              <label class="block text-xs text-[#a1a1aa] mb-1">Blurb / Pitch Notes</label>
+              <textarea id="book-synopsis" rows="3" placeholder="Short hook or synopsis..." class="w-full p-3 rounded-xl bg-[#0a0a0c] border border-[#2a1216] text-xs text-[#f4f4f5]">${escapeHTML(book?.synopsis || '')}</textarea>
+            </div>
+
+            <button type="submit" class="w-full min-h-[48px] rounded-xl bg-gradient-to-r from-[#b91c1c] to-[#dc2626] text-white text-sm font-semibold shadow-lg shadow-[#b91c1c]/25 active:scale-95 transition">
+              ${book ? 'Save Changes' : 'Create Book in Vault'}
+            </button>
+          </form>
+        </div>
+      `);
+    }
+
+    function previewPresetCover() {
+      tempCoverDataUrl = '';
+      const presetId = document.getElementById('book-preset').value;
+      const preset = GRADIENT_PRESETS.find((g) => g.id === presetId) || GRADIENT_PRESETS[0];
+      const box = document.getElementById('cover-preview-box');
+      if (box) {
+        box.style.backgroundImage = 'none';
+        box.style.background = preset.css;
+      }
+    }
+
+    function clearUploadedCover() {
+      tempCoverDataUrl = '';
+      previewPresetCover();
+    }
+
+    function handleCoverImageUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxW = 320;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          tempCoverDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+          const box = document.getElementById('cover-preview-box');
+          if (box) {
+            box.style.backgroundImage = `url('${tempCoverDataUrl}')`;
+            box.style.backgroundSize = 'cover';
+            box.style.backgroundPosition = 'center';
+          }
+          showToast('Cover compressed & ready');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function saveBookForm(e, existingId) {
+      e.preventDefault();
+      const existing = existingId ? state.books.find((b) => b.id === existingId) : null;
+      const genresRaw = document.getElementById('book-genres').value || '';
+      const genres = genresRaw
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      const bookObj = {
+        id: existing ? existing.id : uid('book'),
+        userId: getCurrentUserId(),
+        title: document.getElementById('book-title').value.trim(),
+        coverPreset: document.getElementById('book-preset').value,
+        coverDataUrl: tempCoverDataUrl,
+        status: document.getElementById('book-status').value,
+        targetWords: Number(document.getElementById('book-target').value || 120000),
+        genres,
+        liveUrl: document.getElementById('book-url').value.trim(),
+        synopsis: document.getElementById('book-synopsis').value.trim(),
+        createdAt: existing ? existing.createdAt : new Date().toISOString(),
+      };
+
+      await dbPut('books', bookObj);
+      if (existing) {
+        state.books = state.books.map((b) => (b.id === existing.id ? bookObj : b));
+      } else {
+        state.books.unshift(bookObj);
+      }
+
+      closeModal();
+      showToast(existing ? 'Book updated' : 'Book added to Vault');
+      renderApp();
+    }
+
+    // -------------------------------------------------------------------------
+    // MODAL C: BOOK DETAIL VIEW (CHAPTERS | CONTRACTS & PAYOUTS | OVERVIEW)
+    // -------------------------------------------------------------------------
+    function openBookDetailModal(bookId, tab = 'chapters') {
+      state.activeBookId = bookId;
+      state.activeBookTab = tab;
+      const book = state.books.find((b) => b.id === bookId);
+      if (!book) return;
+
+      const totalWords = getBookWordCount(book.id);
+      const bookChapters = state.chapters
+        .filter((c) => c.bookId === book.id)
+        .sort((a, b) => Number(a.chapterNumber) - Number(b.chapterNumber));
+      const bookContracts = state.contracts.filter((c) => c.bookId === book.id);
+      const bookPayouts = state.payouts.filter((p) => p.bookId === book.id);
+
+      const bookPaid = bookPayouts.filter((p) => p.status === 'Paid').reduce((s, p) => s + Number(p.amount || 0), 0);
+      const bookPending = bookPayouts.filter((p) => p.status !== 'Paid').reduce((s, p) => s + Number(p.amount || 0), 0);
+
+      showModal(`
+        <div class="space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-12 h-16 rounded-xl border border-[#b91c1c]/50 shrink-0" style="${getBookCoverStyle(book)}"></div>
+              <div class="min-w-0">
+                <span class="text-[10px] uppercase tracking-wider font-semibold text-[#dc2626]">${escapeHTML(book.status)}</span>
+                <h3 class="font-serif text-lg sm:text-xl font-bold text-[#f4f4f5] truncate">${escapeHTML(book.title)}</h3>
+                <div class="text-xs text-[#a1a1aa] tabular-nums">${formatNumber(totalWords)} / ${formatNumber(book.targetWords)} words</div>
+              </div>
+            </div>
+            <button onclick="closeModal()" class="p-2 rounded-xl bg-[#0a0a0c] text-[#a1a1aa] hover:text-[#f4f4f5] shrink-0">
+              ${ICONS.x('w-4 h-4')}
+            </button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#0a0a0c] border border-[#2a1216]">
+            <button onclick="openBookDetailModal('${book.id}', 'chapters')" class="min-h-[38px] rounded-lg text-xs font-semibold transition ${
+              tab === 'chapters' ? 'bg-[#b91c1c] text-white' : 'text-[#a1a1aa] hover:text-[#f4f4f5]'
+            }">
+              Chapters (${bookChapters.length})
+            </button>
+            <button onclick="openBookDetailModal('${book.id}', 'contracts')" class="min-h-[38px] rounded-lg text-xs font-semibold transition ${
+              tab === 'contracts' ? 'bg-[#b91c1c] text-white' : 'text-[#a1a1aa] hover:text-[#f4f4f5]'
+            }">
+              Deals (${bookContracts.length})
+            </button>
+            <button onclick="openBookDetailModal('${book.id}', 'overview')" class="min-h-[38px] rounded-lg text-xs font-semibold transition ${
+              tab === 'overview' ? 'bg-[#b91c1c] text-white' : 'text-[#a1a1aa] hover:text-[#f4f4f5]'
+            }">
+              Overview
+            </button>
+          </div>
+
+          ${
+            tab === 'chapters'
+              ? `
+              <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <button onclick="openChapterUploadModal('${book.id}')" class="min-h-[42px] px-3.5 rounded-xl bg-gradient-to-r from-[#b91c1c] to-[#dc2626] text-white text-xs font-semibold flex items-center gap-1.5 shadow-md shadow-[#b91c1c]/20">
+                    ${ICONS.filePlus('w-4 h-4')}
+                    <span>+ Add / Upload Chapter</span>
+                  </button>
+                  ${
+                    bookChapters.length > 0
+                      ? `<button onclick="downloadFullManuscript('${book.id}')" class="min-h-[42px] px-3 rounded-xl bg-[#0a0a0c] hover:bg-[#191921] border border-[#2a1216] text-xs font-medium text-[#f4f4f5] flex items-center gap-1.5">
+                          ${ICONS.download('w-3.5 h-3.5 text-[#dc2626]')}
+                          <span>Full Book (.txt)</span>
+                        </button>`
+                      : ''
+                  }
+                </div>
+
+                ${
+                  bookChapters.length === 0
+                    ? `<div class="p-6 rounded-2xl bg-[#0a0a0c] border border-[#2a1216] text-center text-xs text-[#a1a1aa]">
+                        No chapters archived yet. Upload a <strong class="text-[#f4f4f5]">.txt, .md, or .docx</strong> file or paste text directly.
+                      </div>`
+                    : `<div class="space-y-2 max-h-[50vh] overflow-y-auto pr-0.5">
+                        ${bookChapters
+                          .map(
+                            (ch) => `
+                          <div class="p-3 rounded-xl bg-[#0a0a0c] border border-[#2a1216] flex items-center justify-between gap-2">
+                            <div class="min-w-0 flex-1">
+                              <div class="text-xs font-semibold text-[#f4f4f5] truncate">${escapeHTML(ch.title)}</div>
+                              <div class="text-[11px] text-[#a1a1aa] tabular-nums mt-0.5">
+                                ${formatNumber(ch.wordCount)} words • ${new Date(ch.uploadedAt).toLocaleDateString()}
+                              </div>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                              <button onclick="openChapterReader('${ch.id}')" class="min-h-[36px] px-2.5 rounded-lg bg-[#131318] hover:bg-[#191921] border border-[#b91c1c]/50 text-xs font-medium text-[#f4f4f5]">
+                                Read
+                              </button>
+                              <button onclick="downloadSingleChapter('${ch.id}')" title="Export Chapter" class="min-h-[36px] px-2 rounded-lg bg-[#131318] border border-[#2a1216] text-[#a1a1aa] hover:text-[#f4f4f5]">
+                                ${ICONS.download('w-3.5 h-3.5')}
+                              </button>
+                              <button onclick="deleteChapter('${ch.id}')" title="Delete Chapter" class="min-h-[36px] px-2 rounded-lg bg-[#131318] border border-[#2a1216] text-[#a1a1aa] hover:text-red-400">
+                                ${ICONS.trash('w-3.5 h-3.5')}
+                              </button>
+                            </div>
+                          </div>
+                        `
+                          )
+                          .join('')}
+                      </div>`
+                }
+              </div>
+            `
+              : tab === 'contracts'
+              ? `
+              <div class="space-y-3.5">
+                <div class="grid grid-cols-2 gap-2">
+                  <div class="p-2.5 rounded-xl bg-[#0a0a0c] border border-[#2a1216]">
+                    <div class="text-[10px] text-[#a1a1aa]">Book Paid Out</div>
+                    <div class="text-base font-bold tabular-nums text-emerald-400">${formatCurrency(bookPaid)}</div>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-[#0a0a0c] border border-[#2a1216]">
+                    <div class="text-[10px] text-[#a1a1aa]">Book Pending</div>
+                    <div class="text-base font-bold tabular-nums text-amber-400">${formatCurrency(bookPending)}</div>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between">
+                  <h4 class="text-xs font-bold uppercase tracking-wider text-[#a1a1aa]">Platform Contracts</h4>
+                  <button onclick="openContractModal('${book.id}')" class="text-xs font-semibold text-[#dc2626] hover:underline">+ Add Contract</button>
+                </div>
+
+                ${
+                  bookContracts.length === 0
+                    ? `<p class="text-xs text-[#a1a1aa] bg-[#0a0a0c] p-3 rounded-xl border border-[#2a1216]">No platform deals linked to this book yet.</p>`
+                    : `<div class="space-y-2">
+                        ${bookContracts
+                          .map(
+                            (ct) => `
+                          <div class="p-3 rounded-xl bg-[#0a0a0c] border border-[#2a1216] space-y-1.5">
+                            <div class="flex items-center justify-between">
+                              <span class="text-xs font-bold text-[#dc2626]">${escapeHTML(ct.platform)} • ${escapeHTML(ct.contractType)}</span>
+                              <div class="flex items-center gap-1.5">
+                                <span class="text-[10px] px-2 py-0.5 rounded bg-[#131318] border border-[#2a1216] text-[#f4f4f5]">${escapeHTML(ct.status)}</span>
+                                <button onclick="deleteContract('${ct.id}', '${book.id}')" class="text-[#a1a1aa] hover:text-red-400 p-1">
+                                  ${ICONS.trash('w-3.5 h-3.5')}
+                                </button>
+                              </div>
+                            </div>
+                            <div class="text-[11px] text-[#a1a1aa] tabular-nums">
+                              Sign: <strong class="text-[#f4f4f5]">${formatCurrency(ct.signingBonus)}</strong> • Complete: <strong class="text-[#f4f4f5]">${formatCurrency(ct.completionBonus)}</strong> • Royalty: <strong class="text-[#f4f4f5]">${ct.royaltyPercent}%</strong>
+                            </div>
+                            ${ct.milestoneDate ? `<div class="text-[11px] text-[#a1a1aa]">Milestone Date: <span class="text-[#f4f4f5] tabular-nums">${ct.milestoneDate}</span></div>` : ''}
+                            ${ct.notes ? `<p class="text-[11px] text-[#a1a1aa]/80 italic">${escapeHTML(ct.notes)}</p>` : ''}
+                          </div>
+                        `
+                          )
+                          .join('')}
+                      </div>`
+                }
+
+                <div class="flex items-center justify-between pt-2 border-t border-[#2a1216]/60">
+                  <h4 class="text-xs font-bold uppercase tracking-wider text-[#a1a1aa]">Book Payout Log</h4>
+                  <button onclick="openPayoutModal('${book.id}')" class="text-xs font-semibold text-[#dc2626] hover:underline">+ Log Payout</button>
+                </div>
+
+                ${
+                  bookPayouts.length === 0
+                    ? `<p class="text-xs text-[#a1a1aa] bg-[#0a0a0c] p-3 rounded-xl border border-[#2a1216]">No payouts logged for this book yet.</p>`
+                    : `<div class="space-y-1.5">
+                        ${bookPayouts
+                          .map(
+                            (p) => `
+                          <div class="p-2.5 rounded-xl bg-[#0a0a0c] border border-[#2a1216]/70 flex items-center justify-between text-xs">
+                            <div class="min-w-0">
+                              <span class="font-semibold text-[#f4f4f5]">${escapeHTML(p.platform)}</span>
+                              <span class="text-[#a1a1aa] text-[11px] ml-1.5 tabular-nums">${p.date}</span>
+                              ${p.notes ? `<div class="text-[10px] text-[#a1a1aa] truncate">${escapeHTML(p.notes)}</div>` : ''}
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                              <span class="font-bold tabular-nums text-[#f4f4f5]">${formatCurrency(p.amount)}</span>
+                              <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#131318] border border-[#2a1216] text-[#a1a1aa]">${p.status}</span>
+                            </div>
+                          </div>
+                        `
+                          )
+                          .join('')}
+                      </div>`
+                }
+              </div>
+            `
+              : `
+              <div class="space-y-3">
+                <div class="p-3.5 rounded-xl bg-[#0a0a0c] border border-[#2a1216] space-y-2">
+                  <div class="text-xs font-semibold text-[#a1a1aa]">Synopsis / Hook</div>
+                  <p class="text-xs text-[#f4f4f5] leading-relaxed">${escapeHTML(book.synopsis || 'No synopsis added yet.')}</p>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-[#0a0a0c] border border-[#2a1216] space-y-2">
+                  <div class="text-xs font-semibold text-[#a1a1aa]">Portfolio / Live Platform URL</div>
+                  ${
+                    book.liveUrl
+                      ? `<div class="flex items-center justify-between gap-2">
+                          <a href="${escapeHTML(book.liveUrl)}" target="_blank" class="text-xs text-[#dc2626] underline truncate">${escapeHTML(book.liveUrl)}</a>
+                          <button onclick="copyTextFallback('${escapeHTML(book.liveUrl)}', 'Portfolio URL')" class="min-h-[36px] px-3 rounded-lg bg-[#131318] border border-[#2a1216] text-xs text-[#f4f4f5] shrink-0">
+                            Copy Link
+                          </button>
+                        </div>`
+                      : `<p class="text-xs text-[#a1a1aa]">No live URL saved yet.</p>`
+                  }
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5 pt-2">
+                  <button onclick="openBookFormModal('${book.id}')" class="min-h-[44px] rounded-xl bg-[#0a0a0c] hover:bg-[#191921] border border-[#2a1216] text-xs font-semibold text-[#f4f4f5] flex items-center justify-center gap-1.5">
+                    ${ICONS.edit('w-4 h-4 text-[#dc2626]')}
+                    <span>Edit Book</span>
+                  </button>
+                  <button onclick="deleteBook('${book.id}')" class="min-h-[44px] rounded-xl bg-red-950/60 hover:bg-red-900/60 border border-red-800/60 text-xs font-semibold text-red-300 flex items-center justify-center gap-1.5">
+                    ${ICONS.trash('w-4 h-4')}
+                    <span>Delete Book</span>
+                  </button>
+                </div>
+              </div>
+            `
+          }
+        </div>
+      `);
+    }
+
+    // -------------------------------------------------------------------------
+    // MODAL D: CHAPTER UPLOAD / PASTE MODAL
+    // -------------------------------------------------------------------------
+    function openChapterUploadModal(bookId) {
+      const existingChapters = state.chapters.filter((c) => c.bookId === bookId);
+      const nextNum = existingChapters.length + 1;
+
+      showModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-base sm:text-lg font-bold text-[#f4f4f5]">Archive Chapter</h3>
+            <button onclick="openBookDetailModal('${bookId}', 'chapters')" class="p-2 rounded-xl bg-[#0a0a0c] text-[#a1a1aa] hover:text-[#f4f4f5]">
+              ${ICONS.arrowLeft('w-4 h-4')}
+            </button>
+          </div>
+
+          <form onsubmit="submitChapterUpload(event, '${bookId}')" class="space-y-3.5">
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-xs text-[#a1a1aa] mb-1">Ch. #</label>
+                <input type="number" id="chap-num" min="1" value="${nextNum}" required class="w-full min-h-[44px] px-3 rounded-xl bg-[#0a0a0c] border border-[#2a1216] text-xs text-[#f4f4f5] tabular-nums" />
+              </div>
+              <div class="col-span-2">
+                <label class="block text-xs text-[#a1a1aa] mb-1">Chapter Title *</label>
+                <input type="text" id="chap-title" required value="Chapter ${nextNum}" class="w-full min-h-[44px] px-3 rounded-xl bg-[#0a0a0c] border border-[#2a1216] text-xs text-[#f4f4f5]" />
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <label class="text-xs text-[#a1a1aa]">Manuscript Text (.txt, .md, .docx)</label>
+                <label class="px-2.5 py-1 rounded-lg bg-[#0a0a0c] border border-[#b91c1c]/60 text-[11px] font-semibold text-[#dc2626] cursor-pointer">
+                  <span>Choose File</span>
+                  <input type="file" accept=".txt,.md,.docx" class="hidden" onchange="handleChapterFileSelect(event)" />
+                </label>
+              </div>
+              <textarea id="chap-content" rows="7" required oninput="updateChapterWordCounter()" placeholder="Paste chapter text here or upload a .txt / .md / .docx file above..." class="w-full p-3 rounded-xl bg-[#0a0a0c] border border-[#2a1216] text-xs sm:text-sm text-[#f4f4f5] leading-relaxed focus:border-[#dc2626] focus:outline-none"></textarea>
+              <div class="flex justify-between text-xs">
+                <span class="text-[#a1a1aa]">Exact Word Count:</span>
+                <span id="chap-word-counter" class="font-bold tabular-nums text-[#dc2626]">0 words</span>
+              </div>
+            </div>
+
+            <label class="flex items-center gap-2.5 p-3 rounded-xl bg-[#0a0a0c] border border-[#2a1216] cursor-pointer">
+              <input type="checkbox" id="chap-log-today" checked class="w-4 h-4 accent-red-600 rounded" />
+              <span class="text-xs text-[#f4f4f5]">Also log these words to Today's daily words goal</span>
+            </label>
+
+            <button type="submit" class="w-full min-h-[48px] rounded-xl bg-gradient-to-r from-[#b91c1c] to-[#dc2626] text-white text-sm font-semibold shadow-lg shadow-[#b91c1c]/25 active:scale-95 transition">
+              Save Chapter to Vault
+            </button>
+          </form>
+        </div>
+      `);
+    }
+
+    async function handleChapterFileSelect(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await extractTextFromUploadedFile(file);
+        document.getElementById('chap-content').value = text;
+        const baseName = file.name.replace(/\.[^/.]+$/, '');
+        const titleInput = document.getElementById('chap-title');
+        if (titleInput && titleInput.value.startsWith('Chapter ')) {
+          titleInput.value = baseName;
+        }
+        updateChapterWordCounter();
+        showToast(`Parsed "${file.name}" (${formatNumber(countWords(text))} words)`);
+      } catch (err) {
+        showToast(err.message || 'Could not parse file', 'error');
+      }
+    }
+
+    function updateChapterWordCounter() {
+      const text = document.getElementById('chap-content')?.value || '';
+      const words = countWords(text);
+      const el = document.getElementById('chap-word-counter');
+      if (el) el.textContent = `${formatNumber(words)} words`;
+    }
+
+    async function submitChapterUpload(e, bookId) {
+      e.preventDefault();
+      const content = document.getElementById('chap-content').value || '';
+      const wordCount = countWords(content);
+      if (wordCount === 0) {
+        showToast('Chapter text cannot be empty', 'error');
+        return;
+      }
+
+      const chapterObj = {
+        id: uid('chap'),
+        userId: getCurrentUserId(),
+        bookId,
+        chapterNumber: Number(document.getElementById('chap-num').value || 1),
+        title: document.getElementById('chap-title').value.trim(),
+        content,
+        wordCount,
+        uploadedAt: new Date().toISOString(),
+      };
+
+      await dbPut('chapters', chapterObj);
+      state.chapters.push(chapterObj);
+
+      const logToday = document.getElementById('chap-log-today').checked;
+      if (logToday) {
+        const sessionObj = {
+          id: uid('sess'),
+          userId: getCurrentUserId(),
+          bookId,
+          date: getTodayStr(),
+          wordCount,
+          note: `Uploaded: ${chapterObj.title}`,
+          source: 'chapter',
+          createdAt: new Date().toISOString(),
+        };
+        await dbPut('sessions', sessionObj);
+        state.sessions.push(sessionObj);
+      }
+
+      showToast(`Saved "${chapterObj.title}" (${formatNumber(wordCount)} words)`);
+      openBookDetailModal(bookId, 'chapters');
+      renderApp();
+    }
+
+    async function deleteChapter(chapterId) {
+      const chap = state.chapters.find((c) => c.id === chapterId);
+      if (!chap) return;
+      await dbDelete('chapters', chapterId);
+      state.chapters = state.chapters.filter((c) => c.id !== chapterId);
+      showToast('Chapter removed from vault');
+      openBookDetailModal(chap.bookId, 'chapters');
+      renderApp();
+    }
+
+    // -------------------------------------------------------------------------
+    // MODAL E: DISTRACTION-FREE MOBILE CHAPTER READER
+    // -------------------------------------------------------------------------
+    function openChapterReader(chapterId) {
+      state.readerChapterId = chapterId;
+      const chap = state.chapters.find((c) => c.id === chapterId);
+      if (!chap) return;
+
+      const bookChapters = state.chapters
+        .filter((c) => c.bookId === chap.bookId)
+        .sort((a, b) => Number(a.chapterNumber) - Number(b.chapterNumber));
+      const idx = bookChapters.findIndex((c) => c.id === chapterId);
+      const prevChap = idx > 0 ? bookChapters[idx - 1] : null;
+      const nextChap = idx < bookChapters.length - 1 ? bookChapters[idx + 1] : null;
+
+      const paragraphs = chap.content
+        .split(/\n+/)
+        .map((p) => p.trim())
+        .filter(Boolean)
+        .map((p) => `<p class="mb-4">${escapeHTML(p)}</p>`)
+        .join('');
+
+      showModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-[#2a1216]">
+            <button onclick="openBookDetailModal('${chap.bookId}', 'chapters')" class="min-h-[38px] px-2.5 rounded-xl bg-[#0a0a0c] text-[#a1a1aa] hover:text-[#f4f4f5] text-xs flex items-center gap-1">
+              ${ICONS.arrowLeft('w-4 h-4')}
+              <span>Chapters</span>
+            </button>
+
+            <div class="flex items-center gap-1.5">
+              <button onclick="adjustReaderFont(-1)" class="w-9 h-9 rounded-lg bg-[#0a0a0c] border border-[#2a1216] text-xs font-bold text-[#f4f4f5]">A-</button>
+              <button onclick="adjustReaderFont(1)" class="w-9 h-9 rounded-lg bg-[#0a0a0c] border border-[#2a1216] text-xs font-bold text-[#f4f4f5]">A+</button>
+              <button onclick="toggleReaderFontFamily()" class="h-9 px-2.5 rounded-lg bg-[#0a0a0c] border border-[#2a1216] text-xs text-[#f4f4f5]">
+                ${state.readerSerif ? 'Serif' : 'Sans'}
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="font-serif text-xl font-bold text-[#f4f4f5]">${escapeHTML(chap.title)}</h3>
+            <div class="text-[11px] text-[#a1a1aa] tabular-nums mt-0.5">${formatNumber(chap.wordCount)} words</div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-[#0a0a0c] border border-[#2a1216]/70 max-h-[56vh] overflow-y-auto text-[#f4f4f5]/95 leading-relaxed ${
+            state.readerSerif ? 'font-serif' : 'font-sans'
+          }" style="font-size: ${state.readerFontSize}px;">
+            ${paragraphs}
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button ${prevChap ? `onclick="openChapterReader('${prevChap.id}')"` : 'disabled'} class="min-h-[42px] rounded-xl bg-[#0a0a0c] border border-[#2a1216] text-xs font-semibold ${
+              prevChap ? 'text-[#f4f4f5] hover:bg-[#191921]' : 'text-[#a1a1aa]/40 cursor-not-allowed'
+            }">
+              ← Previous Chapter
+            </button>
+            <button ${nextChap ? `onclick="openChapterReader('${nextChap.id}')"` : 'disabled'} class="min-h-[42px] rounded-xl bg-[#0a0a0c] border border-[#2a1216] text-xs font-semibold ${
+              nextChap ? 'text-[#f4f4f5] hover:bg-[#191921]' : 'text-[#a1a1aa]/40 cursor-not-allowed'
+            }">
+              Next Chapter →
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    function adjustReaderFont(delta) {
+      state.readerFontSize = Math.min(24, Math.max(13, state.readerFontSize + delta));
+      openChapterReader(state.readerChapterId);
+    }
+
+    function toggleReaderFontFamily() {
+      state.readerSerif = !state.readerSerif;
+      openChapterReader(state.readerChapterId);
+    }
+
+    // -------------------------------------------------------------------------
+    // MODAL F: ADD CONTRACT & ADD PAYOUT
+    // -------------------------------------------------------------------------
+    function openContractModal(preselectedBookId = '') {
+      if (state.books.length === 0) {
+        showToast('Create a book in the Vault first before adding a contract', 'error');
+        openBookFormModal();
+        return;
+      }
+      const defaultBook = preselectedBookId || (state.books[0]?.id || '');
+
+      showModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-base sm:text-lg font-bold text-[#f4f4f5]">Add Platform Contract</h3>
+            <button onclick="${preselectedBookId ? `openBookDetailModal('${preselectedBookId}', 'contracts')` : 'closeModal()'}" class="p-2 rounded-xl bg-[#0a0a0c] text-[#a1a1aa] hover:text-[#f4f4f5]">
+              ${ICONS.x('w-4 h-4')}
+            </button>
+          </div>
+
+          <form onsubmit="submitContractForm(event, '${preselectedBookId}')" class="space-y-3">
+            <div>
+              <label class="block text-xs text-[#a1a1aa] mb-1">Book *</label>
+              <select id="ct-book" required class="w-full min-h-[44px] px-3 rounded-xl bg-[#0a0a0c] border border-[#2a1216] text-xs text-[#f4f4f5]">
+                ${state.books
+                  .map(
+                    (b) => `<option value="${b.id}" ${b.id === defaultBook ? 'selected' : ''}>${escapeHTML(b.title)}</option>`
+                  )
+                  .join('')}
+              </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs text-[#a1a1aa] mb-1">Platform *</label>
+                <select id="ct-platform" class="w-full min-h-[44px] px-3 rounded-xl bg-[#0a0a0c] border border-[#2a1216] text-xs text-[#f4f4f5]">
+                  ${PLATFORMS.map((p) => `<option value="${p}">${p}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-[#a1a1aa] mb-1">Contract Type</label>
+                <select id="ct-type" class="w-full min-h-[44px] px-3 rounded-xl bg-[#0a0a0c] border border-[#2a1216] text-xs text-[#f4f4f5]">
+                  ${CONTRACT_TYPES.map((t) => `<option value="${t}">${t}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs text-[#a1a1aa] mb-1">Deal Status</label>
+                <select id="ct-status" class="w-full min-h-[44px] px-3 rounded-xl bg-[#0a0a0c] border border-[#2a1216] text-xs text-[#f4f4f5]">
+                  <option value="Pitching/Submitted">Pitching / Submitted</option>
+                  <option value="Pending Approval">Pending Approval</option>
+                  <option value="Active" selected>Active</option>
+                  <option value="Completed">Completed</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-[#a1a1aa] mb-1">Royalty Split (%)</label>
+                <input type="number" id="ct-royalty" min="0" max="100" value="50" class="w-full min-h-[44px] px-3 rounded-xl bg-[#0a0a0c] border border-[#2a1216] text-xs text-[#f4f4f5] tabular-nums" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs text-[#a1a1aa] mb-1">Signing Bonus ($)</label>
+                <input type="number" id="ct-sign-bonus" min="0" step="10" value="0" class="w-full min-h-[44px] px-3 rounded-xl bg-[#0a0a0c] border border-[#2a1216] text-xs text-[#f4f4f5] tabular-nums" />
+              </div>
+              <div>
+                <label class="block text-xs text-[#a1a1aa] mb-1">Completion Bonus ($)</label>
+                <input type="number" id="ct-comp-bonus" min="0" step="10" value="0" class="w-full min-h-[44px] px-3 rounded-xl bg-[#0a0a0c] border border-[#2a1216] text-xs text-[#f4f4f5] tabular-nums" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs text-[#a1a1aa] mb-1">Signed Date</label>
+                <input type="date" id="ct-signed-date" class="w-full min-h-[44px] px-3 rounded-xl bg-[#0a0a0c] border border-[#2a1216] text-xs text-[#f4f4f5] tabular-nums" />
+              </div>
+              <div>
+                <label class="block text-xs text-[#a1a1aa] mb-1">Target / Milestone Date</label>
+                <input type="date" id="ct-milestone-date" class="w-full min-h-[44px] px-3 rounded-xl bg-[#0a0a0c] border border-[#2a1216] text-xs text-[#f4f4f5] tabular-nums" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs text-[#a1a1aa] mb-1">Deal Terms / Notes</label>
+              <input type="text" id="ct-notes" placeholder="e.g. 50k word milestone bonus clause" class="w-full min-h-[44px] px-3 rounded-xl bg-[#0a0a0c] border border-[#2a1216] text-xs text-[#f4f4f5]" />
+            </div>
+
+            <button type="submit" class="w-full min-h-[48px] rounded-xl bg-gradient-to-r from-[#b91c1c] to-[#dc2626] text-white text-sm font-semibold shadow-lg shadow-[#b91c1c]/25">
+              Save Platform Contract
+            </button>
+          </form>
+        </div>
+      `);
+    }
+
+    async function submitContractForm(e, returnToBookId) {
+      e.preventDefault();
+      const contractObj = {
+        id: uid('contract'),
+        userId: getCurrentUserId(),
+        bookId: document.getElementById('ct-book').value,
+        platform: document.getElementById('ct-platform').value,
+        contractType: document.getElementById('ct-type').value,
+        status: document.getElementById('ct-status').value,
+        royaltyPercent: Number(document.getElementById('ct-royalty').value || 0),
+        signingBonus: Number(document.getElementById('ct-sign-bonus').value || 0),
+        completionBonus: Number(document.getElementById('ct-comp-bonus').value || 0),
+        signedDate: document.getElementById('ct-signed-date').value,
+        milestoneDate: document.getElementById('ct-milestone-date').value,
+        notes: document.getElementById('ct-notes').value.trim(),
+      };
+
+      await dbPut('contracts', contractObj);
+      state.contracts.push(contractObj);
+      showToast(`${contractObj.platform} deal saved`);
+      if (returnToBookId) {
+        openBookDetailModal(returnToBookId, 'contracts');
+      } else {
+        closeModal();
+      }
+      renderApp();
+    }
+
+    async function deleteContract(contractId, returnToBookId) {
+      await dbDelete('contracts', contractId);
+      state.contracts = state.contracts.filter((c) => c.id !== contractId);
+      showToast('Contract removed');
+      if (returnToBookId) openBookDetailModal(returnToBookId, 'contracts');
+      renderApp();
+    }
+
+    function openPayoutModal(preselectedBookId = '') {
+      if (state.books.length === 0) {
+        showToast('Create a book in the Vault first before logging a payout', 'error');
+        openBookFormModal();
+        return;
+      }
+      const defaultBook = preselectedBookId || (state.books[0]?.id || '');
+
+      showModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-base sm:text-lg font-bold text-[#f4f4f5]">Log Payout / Royalty</h3>
+            <button onclick="${preselectedBookId ? `openBookDetailModal('${preselectedBookId}', 'contracts')` : 'closeModal()'}" class="p-2 rounded-xl bg-[#0a0a0c] text-[#a1a1aa] hover:text-[#f4f4f5]">
+              ${ICONS.x('w-4 h-4')}
+            </button>
+          </div>
+
+          <form onsubmit="submitPayoutForm(event, '${preselectedBookId}')" class="space-y-3">
+            <div>
+              <label class="block text-xs text-[#a1a1aa] mb-1">Book *</label>
+              <select id="pay-book" required class="w-full min-h-[44px] px-3 rounded-xl bg-[#0a0a0c] border border-[#2a1216] text-xs text-[#f4f4f5]">
+                ${state.books
+                  .map(
+                    (b) => `<option value="${b.id}" ${b.id === defaultBook ? 'selected' : ''}>${escapeHTML(b.title)}</option>`
+                  )
+                  .join('')}
+              </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs text-[#a1a1aa] mb-1">Platform *</label>
+                <select id="pay-platform" class="w-full min-h-[44px] px-3 rounded-xl bg-[#0a0a0c] border border-[#2a1216] text-xs text-[#f4f4f5]">
+                  ${PLATFORMS.map((p) => `<option value="${p}">${p}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-[#a1a1aa] mb-1">Amount (USD) *</label>
+                <input type="number" id="pay-amount" min="1" step="0.01" required placeholder="500" class="w-full min-h-[44px] px-3 rounded-xl bg-[#0a0a0c] border border-[#2a1216] text-xs font-bold text-[#f4f4f5] tabular-nums" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs text-[#a1a1aa] mb-1">Payment Status</label>
+                <select id="pay-status" class="w-full min-h-[44px] px-3 rounded-xl bg-[#0a0a0c] border border-[#2a1216] text-xs text-[#f4f4f5]">
+                  <option value="Pending">Pending</option>
+                  <option value="Approved">Approved</option>
+                  <option value="Paid" selected>Paid</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-[#a1a1aa] mb-1">Date</label>
+                <input type="date" id="pay-date" value="${getTodayStr()}" required class="w-full min-h-[44px] px-3 rounded-xl bg-[#0a0a0c] border border-[#2a1216] text-xs text-[#f4f4f5] tabular-nums" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs text-[#a1a1aa] mb-1">Notes</label>
+              <input type="text" id="pay-notes" placeholder="e.g. Signing bonus tranche 1" class="w-full min-h-[44px] px-3 rounded-xl bg-[#0a0a0c] border border-[#2a1216] text-xs text-[#f4f4f5]" />
+            </div>
+
+            <button type="submit" class="w-full min-h-[48px] rounded-xl bg-gradient-to-r from-[#b91c1c] to-[#dc2626] text-white text-sm font-semibold shadow-lg shadow-[#b91c1c]/25">
+              Save Payout Record
+            </button>
+          </form>
+        </div>
+      `);
+    }
+
+    async function submitPayoutForm(e, returnToBookId) {
+      e.preventDefault();
+      const payoutObj = {
+        id: uid('pay'),
+        userId: getCurrentUserId(),
+        bookId: document.getElementById('pay-book').value,
+        contractId: '',
+        platform: document.getElementById('pay-platform').value,
+        amount: Number(document.getElementById('pay-amount').value || 0),
+        status: document.getElementById('pay-status').value,
+        date: document.getElementById('pay-date').value || getTodayStr(),
+        notes: document.getElementById('pay-notes').value.trim(),
+      };
+
+      await dbPut('payouts', payoutObj);
+      state.payouts.push(payoutObj);
+      showToast(`Logged ${formatCurrency(payoutObj.amount)} (${payoutObj.status})`);
+      if (returnToBookId) {
+        openBookDetailModal(returnToBookId, 'contracts');
+      } else {
+        closeModal();
+      }
+      renderApp();
+    }
+
+    async function cyclePayoutStatus(payoutId) {
+      const p = state.payouts.find((item) => item.id === payoutId);
+      if (!p) return;
+      const order = ['Pending', 'Approved', 'Paid'];
+      p.status = order[(order.indexOf(p.status) + 1) % order.length];
+      await dbPut('payouts', p);
+      showToast(`Status updated to ${p.status}`);
+      renderApp();
+    }
+
+    async function deletePayout(payoutId) {
+      await dbDelete('payouts', payoutId);
+      state.payouts = state.payouts.filter((p) => p.id !== payoutId);
+      showToast('Payout deleted');
+      renderApp();
+    }
+
+    async function deleteBook(bookId) {
+      await dbDelete('books', bookId);
+      state.books = state.books.filter((b) => b.id !== bookId);
+      const chaps = state.chapters.filter((c) => c.bookId === bookId);
+      for (const c of chaps) await dbDelete('chapters', c.id);
+      state.chapters = state.chapters.filter((c) => c.bookId !== bookId);
+
+      const cts = state.contracts.filter((c) => c.bookId === bookId);
+      for (const c of cts) await dbDelete('contracts', c.id);
+      state.contracts = state.contracts.filter((c) => c.bookId !== bookId);
+
+      closeModal();
+      showToast('Book removed from archive');
+      renderApp();
+    }
+
+    // =========================================================================
+    // 11. EXPORT / DOWNLOAD (CHAPTERS, FULL BOOK & JSON BACKUP)
+    // =========================================================================
+    function triggerTextDownload(filename, content, mime = 'text/plain;charset=utf-8') {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function downloadSingleChapter(chapterId) {
+      const chap = state.chapters.find((c) => c.id === chapterId);
+      if (!chap) return;
+      const safeName = chap.title.replace(/[^a-z0-9\-_ ]/gi, '').trim() || 'chapter';
+      triggerTextDownload(`${safeName}.txt`, `${chap.title}\n\n${chap.content}`);
+      showToast('Chapter exported (.txt)');
+    }
+
+    function downloadFullManuscript(bookId) {
+      const book = state.books.find((b) => b.id === bookId);
+      if (!book) return;
+      const chapters = state.chapters
+        .filter((c) => c.bookId === bookId)
+        .sort((a, b) => Number(a.chapterNumber) - Number(b.chapterNumber));
+
+      const compiled = [
+        book.title.toUpperCase(),
+        `By Zaheer`,
+        `Exported: ${new Date().toLocaleDateString()}`,
+        '========================================\n',
+        ...chapters.map((c) => `\n\n--- ${c.title} ---\n\n${c.content}`),
+      ].join('\n');
+
+      const safeTitle = book.title.replace(/[^a-z0-9\-_ ]/gi, '').trim() || 'manuscript';
+      triggerTextDownload(`${safeTitle}_Full_Manuscript.txt`, compiled);
+      showToast('Full manuscript exported (.txt)');
+    }
+
+    async function exportBackupJSON() {
+      const payload = {
+        app: 'ZX_ARCHIVES',
+        version: 1,
+        user: state.auth.currentUser
+          ? { id: state.auth.currentUser.id, displayName: state.auth.currentUser.displayName, identifier: state.auth.currentUser.identifier }
+          : null,
+        exportedAt: new Date().toISOString(),
+        data: {
+          books: state.books,
+          chapters: state.chapters,
+          sessions: state.sessions,
+          contracts: state.contracts,
+          payouts: state.payouts,
+          settings: state.settings,
+        },
+      };
+      const dateStamp = getTodayStr();
+      triggerTextDownload(
+        `zx-archives-backup-${dateStamp}.json`,
+        JSON.stringify(payload, null, 2),
+        'application/json'
+      );
+      showToast('Full Vault backup (.json) downloaded');
+    }
+
+    async function importBackupJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const userId = getCurrentUserId();
+      if (!userId) {
+        showToast('Please sign in first to restore a backup', 'error');
+        event.target.value = '';
+        return;
+      }
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (!parsed || !parsed.data || !Array.isArray(parsed.data.books)) {
+          throw new Error('Invalid backup JSON format');
+        }
+
+        await executeResetVault(true);
+
+        for (const item of parsed.data.books || []) {
+          await dbPut('books', { ...item, userId });
+        }
+        for (const item of parsed.data.chapters || []) {
+          await dbPut('chapters', { ...item, userId });
+        }
+        for (const item of parsed.data.sessions || []) {
+          await dbPut('sessions', { ...item, userId });
+        }
+        for (const item of parsed.data.contracts || []) {
+          await dbPut('contracts', { ...item, userId });
+        }
+        for (const item of parsed.data.payouts || []) {
+          await dbPut('payouts', { ...item, userId });
+        }
+
+        if (parsed.data.settings) {
+          for (const [k, v] of Object.entries(parsed.data.settings)) {
+            await dbPut('settings', { id: scopedKey(k, userId), userId, key: k, value: v });
+          }
+        }
+
+        await loadAllData();
+        renderApp();
+        showToast('Backup restored successfully!');
+      } catch (err) {
+        showToast(err.message || 'Failed to restore backup', 'error');
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    function confirmResetVault() {
+      showModal(`
+        <div class="space-y-4">
+          <h3 class="font-display text-base font-bold text-red-400">Confirm Account Vault Wipe</h3>
+          <p class="text-xs text-[#a1a1aa] leading-relaxed">
+            This will permanently delete all books, chapters, writing logs, and contracts for the current account on this device. Export a <strong class="text-[#f4f4f5]">.json</strong> backup first if needed.
+          </p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="closeModal()" class="min-h-[44px] rounded-xl bg-[#0a0a0c] border border-[#2a1216] text-xs font-semibold text-[#f4f4f5]">Cancel</button>
+            <button onclick="executeResetVault(false)" class="min-h-[44px] rounded-xl bg-red-600 text-white text-xs font-semibold">Yes, Erase All</button>
+          </div>
+        </div>
+      `);
+    }
+
+    async function executeResetVault(silent = false) {
+      const userId = getCurrentUserId();
+      if (!userId) return;
+
+      for (const b of state.books) await dbDelete('books', b.id);
+      for (const c of state.chapters) await dbDelete('chapters', c.id);
+      for (const s of state.sessions) await dbDelete('sessions', s.id);
+      for (const ct of state.contracts) await dbDelete('contracts', ct.id);
+      for (const p of state.payouts) await dbDelete('payouts', p.id);
+
+      await loadAllData();
+      if (!silent) {
+        closeModal();
+        renderApp();
+        showToast('Current account data erased');
+      }
+    }
+
+    function confirmResetVault() {
+      showModal(`
+        <div class="space-y-4">
+          <h3 class="font-display text-base font-bold text-red-400">Confirm Full Vault Wipe</h3>
+          <p class="text-xs text-[#a1a1aa] leading-relaxed">
+            This will permanently delete all local books, chapters, 20k logs, and contracts from your device. Make sure you have exported a <strong class="text-[#f4f4f5]">.json</strong> backup first.
+          </p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="closeModal()" class="min-h-[44px] rounded-xl bg-[#0a0a0c] border border-[#2a1216] text-xs font-semibold text-[#f4f4f5]">Cancel</button>
+            <button onclick="executeResetVault()" class="min-h-[44px] rounded-xl bg-red-600 text-white text-xs font-semibold">Yes, Erase All</button>
+          </div>
+        </div>
+      `);
+    }
+
+    async function executeResetVault() {
+      const stores = ['books', 'chapters', 'sessions', 'contracts', 'payouts'];
+      for (const st of stores) {
+        await dbClearStore(st);
+      }
+      await loadAllData();
+      closeModal();
+      renderApp();
+      showToast('All local data erased');
+    }
+
+    // =========================================================================
+    // 12. IMMEDIATE INITIAL RENDER + NON-BLOCKING STORAGE HYDRATION
+    // =========================================================================
+    async function bootApp() {
+      // Render initial UI immediately so the screen is never blank even if storage is slow
+      renderApp();
+      try {
+        await openDB();
+        await initializeDefaultSettingsIfEmpty();
+        await loadAllData();
+        renderApp();
+      } catch (err) {
+        console.error('Storage hydration fallback:', err);
+        renderApp();
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootApp);
+    } else {
+      bootApp();
+    }
+  </script>
+</body>
+</html>
